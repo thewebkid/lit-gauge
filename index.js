@@ -1,1 +1,1 @@
-export { LitGauge } from './dist/index.js';
+export { LitGauge, LiveGauge } from './dist/index.js';

@@ -1,674 +1,10 @@
-var Zt = Object.defineProperty, Kt = (o, t, e) => t in o ? Zt(o, t, { enumerable: !0, configurable: !0, writable: !0, value: e }) : o[t] = e, g = (o, t, e) => (Kt(o, typeof t != "symbol" ? t + "" : t, e), e);
-/**
- * @license
- * Copyright 2019 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const K = globalThis, ct = K.ShadowRoot && (K.ShadyCSS === void 0 || K.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, pt = Symbol(), mt = /* @__PURE__ */ new WeakMap();
-let Mt = class {
-  constructor(o, t, e) {
-    if (this._$cssResult$ = !0, e !== pt)
-      throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
-    this.cssText = o, this.t = t;
-  }
-  get styleSheet() {
-    let o = this.o;
-    const t = this.t;
-    if (ct && o === void 0) {
-      const e = t !== void 0 && t.length === 1;
-      e && (o = mt.get(t)), o === void 0 && ((this.o = o = new CSSStyleSheet()).replaceSync(this.cssText), e && mt.set(t, o));
-    }
-    return o;
-  }
-  toString() {
-    return this.cssText;
-  }
-};
-const Dt = (o) => new Mt(typeof o == "string" ? o : o + "", void 0, pt), E = (o, ...t) => {
-  const e = o.length === 1 ? o[0] : t.reduce((i, s, r) => i + ((n) => {
-    if (n._$cssResult$ === !0)
-      return n.cssText;
-    if (typeof n == "number")
-      return n;
-    throw Error("Value passed to 'css' function must be a 'css' function result: " + n + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-  })(s) + o[r + 1], o[0]);
-  return new Mt(e, o, pt);
-}, Jt = (o, t) => {
-  if (ct)
-    o.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
-  else
-    for (const e of t) {
-      const i = document.createElement("style"), s = K.litNonce;
-      s !== void 0 && i.setAttribute("nonce", s), i.textContent = e.cssText, o.appendChild(i);
-    }
-}, vt = ct ? (o) => o : (o) => o instanceof CSSStyleSheet ? ((t) => {
-  let e = "";
-  for (const i of t.cssRules)
-    e += i.cssText;
-  return Dt(e);
-})(o) : o;
-/**
- * @license
- * Copyright 2017 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const { is: Qt, defineProperty: te, getOwnPropertyDescriptor: ee, getOwnPropertyNames: ie, getOwnPropertySymbols: se, getPrototypeOf: re } = Object, j = globalThis, ft = j.trustedTypes, oe = ft ? ft.emptyScript : "", yt = j.reactiveElementPolyfillSupport, X = (o, t) => o, ot = { toAttribute(o, t) {
-  switch (t) {
-    case Boolean:
-      o = o ? oe : null;
-      break;
-    case Object:
-    case Array:
-      o = o == null ? o : JSON.stringify(o);
-  }
-  return o;
-}, fromAttribute(o, t) {
-  let e = o;
-  switch (t) {
-    case Boolean:
-      e = o !== null;
-      break;
-    case Number:
-      e = o === null ? null : Number(o);
-      break;
-    case Object:
-    case Array:
-      try {
-        e = JSON.parse(o);
-      } catch {
-        e = null;
-      }
-  }
-  return e;
-} }, Bt = (o, t) => !Qt(o, t), xt = { attribute: !0, type: String, converter: ot, reflect: !1, hasChanged: Bt };
-Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), j.litPropertyMetadata ?? (j.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
-class U extends HTMLElement {
-  static addInitializer(t) {
-    this._$Ei(), (this.l ?? (this.l = [])).push(t);
-  }
-  static get observedAttributes() {
-    return this.finalize(), this._$Eh && [...this._$Eh.keys()];
-  }
-  static createProperty(t, e = xt) {
-    if (e.state && (e.attribute = !1), this._$Ei(), this.elementProperties.set(t, e), !e.noAccessor) {
-      const i = Symbol(), s = this.getPropertyDescriptor(t, i, e);
-      s !== void 0 && te(this.prototype, t, s);
-    }
-  }
-  static getPropertyDescriptor(t, e, i) {
-    const { get: s, set: r } = ee(this.prototype, t) ?? { get() {
-      return this[e];
-    }, set(n) {
-      this[e] = n;
-    } };
-    return { get() {
-      return s == null ? void 0 : s.call(this);
-    }, set(n) {
-      const a = s == null ? void 0 : s.call(this);
-      r.call(this, n), this.requestUpdate(t, a, i);
-    }, configurable: !0, enumerable: !0 };
-  }
-  static getPropertyOptions(t) {
-    return this.elementProperties.get(t) ?? xt;
-  }
-  static _$Ei() {
-    if (this.hasOwnProperty(X("elementProperties")))
-      return;
-    const t = re(this);
-    t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
-  }
-  static finalize() {
-    if (this.hasOwnProperty(X("finalized")))
-      return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(X("properties"))) {
-      const e = this.properties, i = [...ie(e), ...se(e)];
-      for (const s of i)
-        this.createProperty(s, e[s]);
-    }
-    const t = this[Symbol.metadata];
-    if (t !== null) {
-      const e = litPropertyMetadata.get(t);
-      if (e !== void 0)
-        for (const [i, s] of e)
-          this.elementProperties.set(i, s);
-    }
-    this._$Eh = /* @__PURE__ */ new Map();
-    for (const [e, i] of this.elementProperties) {
-      const s = this._$Eu(e, i);
-      s !== void 0 && this._$Eh.set(s, e);
-    }
-    this.elementStyles = this.finalizeStyles(this.styles);
-  }
-  static finalizeStyles(t) {
-    const e = [];
-    if (Array.isArray(t)) {
-      const i = new Set(t.flat(1 / 0).reverse());
-      for (const s of i)
-        e.unshift(vt(s));
-    } else
-      t !== void 0 && e.push(vt(t));
-    return e;
-  }
-  static _$Eu(t, e) {
-    const i = e.attribute;
-    return i === !1 ? void 0 : typeof i == "string" ? i : typeof t == "string" ? t.toLowerCase() : void 0;
-  }
-  constructor() {
-    super(), this._$Ep = void 0, this.isUpdatePending = !1, this.hasUpdated = !1, this._$Em = null, this._$Ev();
-  }
-  _$Ev() {
-    var t;
-    this._$Eg = new Promise((e) => this.enableUpdating = e), this._$AL = /* @__PURE__ */ new Map(), this._$ES(), this.requestUpdate(), (t = this.constructor.l) == null || t.forEach((e) => e(this));
-  }
-  addController(t) {
-    var e;
-    (this._$E_ ?? (this._$E_ = /* @__PURE__ */ new Set())).add(t), this.renderRoot !== void 0 && this.isConnected && ((e = t.hostConnected) == null || e.call(t));
-  }
-  removeController(t) {
-    var e;
-    (e = this._$E_) == null || e.delete(t);
-  }
-  _$ES() {
-    const t = /* @__PURE__ */ new Map(), e = this.constructor.elementProperties;
-    for (const i of e.keys())
-      this.hasOwnProperty(i) && (t.set(i, this[i]), delete this[i]);
-    t.size > 0 && (this._$Ep = t);
-  }
-  createRenderRoot() {
-    const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Jt(t, this.constructor.elementStyles), t;
-  }
-  connectedCallback() {
-    var t;
-    this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this.enableUpdating(!0), (t = this._$E_) == null || t.forEach((e) => {
-      var i;
-      return (i = e.hostConnected) == null ? void 0 : i.call(e);
-    });
-  }
-  enableUpdating(t) {
-  }
-  disconnectedCallback() {
-    var t;
-    (t = this._$E_) == null || t.forEach((e) => {
-      var i;
-      return (i = e.hostDisconnected) == null ? void 0 : i.call(e);
-    });
-  }
-  attributeChangedCallback(t, e, i) {
-    this._$AK(t, i);
-  }
-  _$EO(t, e) {
-    var i;
-    const s = this.constructor.elementProperties.get(t), r = this.constructor._$Eu(t, s);
-    if (r !== void 0 && s.reflect === !0) {
-      const n = (((i = s.converter) == null ? void 0 : i.toAttribute) !== void 0 ? s.converter : ot).toAttribute(e, s.type);
-      this._$Em = t, n == null ? this.removeAttribute(r) : this.setAttribute(r, n), this._$Em = null;
-    }
-  }
-  _$AK(t, e) {
-    var i;
-    const s = this.constructor, r = s._$Eh.get(t);
-    if (r !== void 0 && this._$Em !== r) {
-      const n = s.getPropertyOptions(r), a = typeof n.converter == "function" ? { fromAttribute: n.converter } : ((i = n.converter) == null ? void 0 : i.fromAttribute) !== void 0 ? n.converter : ot;
-      this._$Em = r, this[r] = a.fromAttribute(e, n.type), this._$Em = null;
-    }
-  }
-  requestUpdate(t, e, i, s = !1, r) {
-    if (t !== void 0) {
-      if (i ?? (i = this.constructor.getPropertyOptions(t)), !(i.hasChanged ?? Bt)(s ? r : this[t], e))
-        return;
-      this.C(t, e, i);
-    }
-    this.isUpdatePending === !1 && (this._$Eg = this._$EP());
-  }
-  C(t, e, i) {
-    this._$AL.has(t) || this._$AL.set(t, e), i.reflect === !0 && this._$Em !== t && (this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Set())).add(t);
-  }
-  async _$EP() {
-    this.isUpdatePending = !0;
-    try {
-      await this._$Eg;
-    } catch (e) {
-      Promise.reject(e);
-    }
-    const t = this.scheduleUpdate();
-    return t != null && await t, !this.isUpdatePending;
-  }
-  scheduleUpdate() {
-    return this.performUpdate();
-  }
-  performUpdate() {
-    var t;
-    if (!this.isUpdatePending)
-      return;
-    if (!this.hasUpdated) {
-      if (this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this._$Ep) {
-        for (const [r, n] of this._$Ep)
-          this[r] = n;
-        this._$Ep = void 0;
-      }
-      const s = this.constructor.elementProperties;
-      if (s.size > 0)
-        for (const [r, n] of s)
-          n.wrapped !== !0 || this._$AL.has(r) || this[r] === void 0 || this.C(r, this[r], n);
-    }
-    let e = !1;
-    const i = this._$AL;
-    try {
-      e = this.shouldUpdate(i), e ? (this.willUpdate(i), (t = this._$E_) == null || t.forEach((s) => {
-        var r;
-        return (r = s.hostUpdate) == null ? void 0 : r.call(s);
-      }), this.update(i)) : this._$ET();
-    } catch (s) {
-      throw e = !1, this._$ET(), s;
-    }
-    e && this._$AE(i);
-  }
-  willUpdate(t) {
-  }
-  _$AE(t) {
-    var e;
-    (e = this._$E_) == null || e.forEach((i) => {
-      var s;
-      return (s = i.hostUpdated) == null ? void 0 : s.call(i);
-    }), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(t)), this.updated(t);
-  }
-  _$ET() {
-    this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = !1;
-  }
-  get updateComplete() {
-    return this.getUpdateComplete();
-  }
-  getUpdateComplete() {
-    return this._$Eg;
-  }
-  shouldUpdate(t) {
-    return !0;
-  }
-  update(t) {
-    this._$Ej && (this._$Ej = this._$Ej.forEach((e) => this._$EO(e, this[e]))), this._$ET();
-  }
-  updated(t) {
-  }
-  firstUpdated(t) {
-  }
-}
-U.elementStyles = [], U.shadowRootOptions = { mode: "open" }, U[X("elementProperties")] = /* @__PURE__ */ new Map(), U[X("finalized")] = /* @__PURE__ */ new Map(), yt == null || yt({ ReactiveElement: U }), (j.reactiveElementVersions ?? (j.reactiveElementVersions = [])).push("2.0.2");
-/**
- * @license
- * Copyright 2017 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const Q = globalThis, tt = Q.trustedTypes, $t = tt ? tt.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, Nt = "$lit$", F = `lit$${(Math.random() + "").slice(9)}$`, Pt = "?" + F, ne = `<${Pt}>`, T = document, q = () => T.createComment(""), Y = (o) => o === null || typeof o != "object" && typeof o != "function", Tt = Array.isArray, ae = (o) => Tt(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", rt = `[ 	
-\f\r]`, I = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, wt = /-->/g, At = />/g, M = RegExp(`>|${rt}(?:([^\\s"'>=/]+)(${rt}*=${rt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), kt = /'/g, St = /"/g, Ot = /^(?:script|style|textarea|title)$/i, le = (o) => (t, ...e) => ({ _$litType$: o, strings: t, values: e }), f = le(1), _ = Symbol.for("lit-noChange"), m = Symbol.for("lit-nothing"), Ft = /* @__PURE__ */ new WeakMap(), N = T.createTreeWalker(T, 129);
-function Lt(o, t) {
-  if (!Array.isArray(o) || !o.hasOwnProperty("raw"))
-    throw Error("invalid template strings array");
-  return $t !== void 0 ? $t.createHTML(t) : t;
-}
-const he = (o, t) => {
-  const e = o.length - 1, i = [];
-  let s, r = t === 2 ? "<svg>" : "", n = I;
-  for (let a = 0; a < e; a++) {
-    const l = o[a];
-    let h, p, d = -1, u = 0;
-    for (; u < l.length && (n.lastIndex = u, p = n.exec(l), p !== null); )
-      u = n.lastIndex, n === I ? p[1] === "!--" ? n = wt : p[1] !== void 0 ? n = At : p[2] !== void 0 ? (Ot.test(p[2]) && (s = RegExp("</" + p[2], "g")), n = M) : p[3] !== void 0 && (n = M) : n === M ? p[0] === ">" ? (n = s ?? I, d = -1) : p[1] === void 0 ? d = -2 : (d = n.lastIndex - p[2].length, h = p[1], n = p[3] === void 0 ? M : p[3] === '"' ? St : kt) : n === St || n === kt ? n = M : n === wt || n === At ? n = I : (n = M, s = void 0);
-    const b = n === M && o[a + 1].startsWith("/>") ? " " : "";
-    r += n === I ? l + ne : d >= 0 ? (i.push(h), l.slice(0, d) + Nt + l.slice(d) + F + b) : l + F + (d === -2 ? a : b);
-  }
-  return [Lt(o, r + (o[e] || "<?>") + (t === 2 ? "</svg>" : "")), i];
-};
-class W {
-  constructor({ strings: t, _$litType$: e }, i) {
-    let s;
-    this.parts = [];
-    let r = 0, n = 0;
-    const a = t.length - 1, l = this.parts, [h, p] = he(t, e);
-    if (this.el = W.createElement(h, i), N.currentNode = this.el.content, e === 2) {
-      const d = this.el.content.firstChild;
-      d.replaceWith(...d.childNodes);
-    }
-    for (; (s = N.nextNode()) !== null && l.length < a; ) {
-      if (s.nodeType === 1) {
-        if (s.hasAttributes())
-          for (const d of s.getAttributeNames())
-            if (d.endsWith(Nt)) {
-              const u = p[n++], b = s.getAttribute(d).split(F), $ = /([.?@])?(.*)/.exec(u);
-              l.push({ type: 1, index: r, name: $[2], strings: b, ctor: $[1] === "." ? ce : $[1] === "?" ? pe : $[1] === "@" ? ue : it }), s.removeAttribute(d);
-            } else
-              d.startsWith(F) && (l.push({ type: 6, index: r }), s.removeAttribute(d));
-        if (Ot.test(s.tagName)) {
-          const d = s.textContent.split(F), u = d.length - 1;
-          if (u > 0) {
-            s.textContent = tt ? tt.emptyScript : "";
-            for (let b = 0; b < u; b++)
-              s.append(d[b], q()), N.nextNode(), l.push({ type: 2, index: ++r });
-            s.append(d[u], q());
-          }
-        }
-      } else if (s.nodeType === 8)
-        if (s.data === Pt)
-          l.push({ type: 2, index: r });
-        else {
-          let d = -1;
-          for (; (d = s.data.indexOf(F, d + 1)) !== -1; )
-            l.push({ type: 7, index: r }), d += F.length - 1;
-        }
-      r++;
-    }
-  }
-  static createElement(t, e) {
-    const i = T.createElement("template");
-    return i.innerHTML = t, i;
-  }
-}
-function z(o, t, e = o, i) {
-  var s, r;
-  if (t === _)
-    return t;
-  let n = i !== void 0 ? (s = e._$Co) == null ? void 0 : s[i] : e._$Cl;
-  const a = Y(t) ? void 0 : t._$litDirective$;
-  return (n == null ? void 0 : n.constructor) !== a && ((r = n == null ? void 0 : n._$AO) == null || r.call(n, !1), a === void 0 ? n = void 0 : (n = new a(o), n._$AT(o, e, i)), i !== void 0 ? (e._$Co ?? (e._$Co = []))[i] = n : e._$Cl = n), n !== void 0 && (t = z(o, n._$AS(o, t.values), n, i)), t;
-}
-class de {
-  constructor(t, e) {
-    this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = e;
-  }
-  get parentNode() {
-    return this._$AM.parentNode;
-  }
-  get _$AU() {
-    return this._$AM._$AU;
-  }
-  u(t) {
-    const { el: { content: e }, parts: i } = this._$AD, s = ((t == null ? void 0 : t.creationScope) ?? T).importNode(e, !0);
-    N.currentNode = s;
-    let r = N.nextNode(), n = 0, a = 0, l = i[0];
-    for (; l !== void 0; ) {
-      if (n === l.index) {
-        let h;
-        l.type === 2 ? h = new G(r, r.nextSibling, this, t) : l.type === 1 ? h = new l.ctor(r, l.name, l.strings, this, t) : l.type === 6 && (h = new ge(r, this, t)), this._$AV.push(h), l = i[++a];
-      }
-      n !== (l == null ? void 0 : l.index) && (r = N.nextNode(), n++);
-    }
-    return N.currentNode = T, s;
-  }
-  p(t) {
-    let e = 0;
-    for (const i of this._$AV)
-      i !== void 0 && (i.strings !== void 0 ? (i._$AI(t, i, e), e += i.strings.length - 2) : i._$AI(t[e])), e++;
-  }
-}
-class G {
-  get _$AU() {
-    var t;
-    return ((t = this._$AM) == null ? void 0 : t._$AU) ?? this._$Cv;
-  }
-  constructor(t, e, i, s) {
-    this.type = 2, this._$AH = m, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = i, this.options = s, this._$Cv = (s == null ? void 0 : s.isConnected) ?? !0;
-  }
-  get parentNode() {
-    let t = this._$AA.parentNode;
-    const e = this._$AM;
-    return e !== void 0 && (t == null ? void 0 : t.nodeType) === 11 && (t = e.parentNode), t;
-  }
-  get startNode() {
-    return this._$AA;
-  }
-  get endNode() {
-    return this._$AB;
-  }
-  _$AI(t, e = this) {
-    t = z(this, t, e), Y(t) ? t === m || t == null || t === "" ? (this._$AH !== m && this._$AR(), this._$AH = m) : t !== this._$AH && t !== _ && this._(t) : t._$litType$ !== void 0 ? this.g(t) : t.nodeType !== void 0 ? this.$(t) : ae(t) ? this.T(t) : this._(t);
-  }
-  k(t) {
-    return this._$AA.parentNode.insertBefore(t, this._$AB);
-  }
-  $(t) {
-    this._$AH !== t && (this._$AR(), this._$AH = this.k(t));
-  }
-  _(t) {
-    this._$AH !== m && Y(this._$AH) ? this._$AA.nextSibling.data = t : this.$(T.createTextNode(t)), this._$AH = t;
-  }
-  g(t) {
-    var e;
-    const { values: i, _$litType$: s } = t, r = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = W.createElement(Lt(s.h, s.h[0]), this.options)), s);
-    if (((e = this._$AH) == null ? void 0 : e._$AD) === r)
-      this._$AH.p(i);
-    else {
-      const n = new de(r, this), a = n.u(this.options);
-      n.p(i), this.$(a), this._$AH = n;
-    }
-  }
-  _$AC(t) {
-    let e = Ft.get(t.strings);
-    return e === void 0 && Ft.set(t.strings, e = new W(t)), e;
-  }
-  T(t) {
-    Tt(this._$AH) || (this._$AH = [], this._$AR());
-    const e = this._$AH;
-    let i, s = 0;
-    for (const r of t)
-      s === e.length ? e.push(i = new G(this.k(q()), this.k(q()), this, this.options)) : i = e[s], i._$AI(r), s++;
-    s < e.length && (this._$AR(i && i._$AB.nextSibling, s), e.length = s);
-  }
-  _$AR(t = this._$AA.nextSibling, e) {
-    var i;
-    for ((i = this._$AP) == null ? void 0 : i.call(this, !1, !0, e); t && t !== this._$AB; ) {
-      const s = t.nextSibling;
-      t.remove(), t = s;
-    }
-  }
-  setConnected(t) {
-    var e;
-    this._$AM === void 0 && (this._$Cv = t, (e = this._$AP) == null || e.call(this, t));
-  }
-}
-class it {
-  get tagName() {
-    return this.element.tagName;
-  }
-  get _$AU() {
-    return this._$AM._$AU;
-  }
-  constructor(t, e, i, s, r) {
-    this.type = 1, this._$AH = m, this._$AN = void 0, this.element = t, this.name = e, this._$AM = s, this.options = r, i.length > 2 || i[0] !== "" || i[1] !== "" ? (this._$AH = Array(i.length - 1).fill(new String()), this.strings = i) : this._$AH = m;
-  }
-  _$AI(t, e = this, i, s) {
-    const r = this.strings;
-    let n = !1;
-    if (r === void 0)
-      t = z(this, t, e, 0), n = !Y(t) || t !== this._$AH && t !== _, n && (this._$AH = t);
-    else {
-      const a = t;
-      let l, h;
-      for (t = r[0], l = 0; l < r.length - 1; l++)
-        h = z(this, a[i + l], e, l), h === _ && (h = this._$AH[l]), n || (n = !Y(h) || h !== this._$AH[l]), h === m ? t = m : t !== m && (t += (h ?? "") + r[l + 1]), this._$AH[l] = h;
-    }
-    n && !s && this.O(t);
-  }
-  O(t) {
-    t === m ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
-  }
-}
-class ce extends it {
-  constructor() {
-    super(...arguments), this.type = 3;
-  }
-  O(t) {
-    this.element[this.name] = t === m ? void 0 : t;
-  }
-}
-class pe extends it {
-  constructor() {
-    super(...arguments), this.type = 4;
-  }
-  O(t) {
-    this.element.toggleAttribute(this.name, !!t && t !== m);
-  }
-}
-class ue extends it {
-  constructor(t, e, i, s, r) {
-    super(t, e, i, s, r), this.type = 5;
-  }
-  _$AI(t, e = this) {
-    if ((t = z(this, t, e, 0) ?? m) === _)
-      return;
-    const i = this._$AH, s = t === m && i !== m || t.capture !== i.capture || t.once !== i.once || t.passive !== i.passive, r = t !== m && (i === m || s);
-    s && this.element.removeEventListener(this.name, this, i), r && this.element.addEventListener(this.name, this, t), this._$AH = t;
-  }
-  handleEvent(t) {
-    var e;
-    typeof this._$AH == "function" ? this._$AH.call(((e = this.options) == null ? void 0 : e.host) ?? this.element, t) : this._$AH.handleEvent(t);
-  }
-}
-class ge {
-  constructor(t, e, i) {
-    this.element = t, this.type = 6, this._$AN = void 0, this._$AM = e, this.options = i;
-  }
-  get _$AU() {
-    return this._$AM._$AU;
-  }
-  _$AI(t) {
-    z(this, t);
-  }
-}
-const Ct = Q.litHtmlPolyfillSupport;
-Ct == null || Ct(W, G), (Q.litHtmlVersions ?? (Q.litHtmlVersions = [])).push("3.1.0");
-const be = (o, t, e) => {
-  const i = (e == null ? void 0 : e.renderBefore) ?? t;
-  let s = i._$litPart$;
-  if (s === void 0) {
-    const r = (e == null ? void 0 : e.renderBefore) ?? null;
-    i._$litPart$ = s = new G(t.insertBefore(q(), r), r, void 0, e ?? {});
-  }
-  return s._$AI(o), s;
-};
-/**
- * @license
- * Copyright 2017 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-class k extends U {
-  constructor() {
-    super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
-  }
-  createRenderRoot() {
-    var t;
-    const e = super.createRenderRoot();
-    return (t = this.renderOptions).renderBefore ?? (t.renderBefore = e.firstChild), e;
-  }
-  update(t) {
-    const e = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = be(e, this.renderRoot, this.renderOptions);
-  }
-  connectedCallback() {
-    var t;
-    super.connectedCallback(), (t = this._$Do) == null || t.setConnected(!0);
-  }
-  disconnectedCallback() {
-    var t;
-    super.disconnectedCallback(), (t = this._$Do) == null || t.setConnected(!1);
-  }
-  render() {
-    return _;
-  }
-}
-var _t;
-k._$litElement$ = !0, k.finalized = !0, (_t = globalThis.litElementHydrateSupport) == null || _t.call(globalThis, { LitElement: k });
-const Et = globalThis.litElementPolyfillSupport;
-Et == null || Et({ LitElement: k });
-(globalThis.litElementVersions ?? (globalThis.litElementVersions = [])).push("4.0.2");
-/**
- * @license
- * Copyright 2017 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const Ut = { ATTRIBUTE: 1, CHILD: 2, PROPERTY: 3, BOOLEAN_ATTRIBUTE: 4, EVENT: 5, ELEMENT: 6 }, jt = (o) => (...t) => ({ _$litDirective$: o, values: t });
-let zt = class {
-  constructor(o) {
-  }
-  get _$AU() {
-    return this._$AM._$AU;
-  }
-  _$AT(o, t, e) {
-    this._$Ct = o, this._$AM = t, this._$Ci = e;
-  }
-  _$AS(o, t) {
-    return this.update(o, t);
-  }
-  update(o, t) {
-    return this.render(...t);
-  }
-};
-/**
- * @license
- * Copyright 2018 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const P = jt(class extends zt {
-  constructor(o) {
-    var t;
-    if (super(o), o.type !== Ut.ATTRIBUTE || o.name !== "class" || ((t = o.strings) == null ? void 0 : t.length) > 2)
-      throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
-  }
-  render(o) {
-    return " " + Object.keys(o).filter((t) => o[t]).join(" ") + " ";
-  }
-  update(o, [t]) {
-    var e, i;
-    if (this.it === void 0) {
-      this.it = /* @__PURE__ */ new Set(), o.strings !== void 0 && (this.st = new Set(o.strings.join(" ").split(/\s/).filter((r) => r !== "")));
-      for (const r in t)
-        t[r] && !((e = this.st) != null && e.has(r)) && this.it.add(r);
-      return this.render(t);
-    }
-    const s = o.element.classList;
-    for (const r of this.it)
-      r in t || (s.remove(r), this.it.delete(r));
-    for (const r in t) {
-      const n = !!t[r];
-      n === this.it.has(r) || (i = this.st) != null && i.has(r) || (n ? (s.add(r), this.it.add(r)) : (s.remove(r), this.it.delete(r)));
-    }
-    return _;
-  }
-});
-/**
- * @license
- * Copyright 2018 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const Rt = "important", me = " !" + Rt, x = jt(class extends zt {
-  constructor(o) {
-    var t;
-    if (super(o), o.type !== Ut.ATTRIBUTE || o.name !== "style" || ((t = o.strings) == null ? void 0 : t.length) > 2)
-      throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
-  }
-  render(o) {
-    return Object.keys(o).reduce((t, e) => {
-      const i = o[e];
-      return i == null ? t : t + `${e = e.includes("-") ? e : e.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g, "-$&").toLowerCase()}:${i};`;
-    }, "");
-  }
-  update(o, [t]) {
-    const { style: e } = o.element;
-    if (this.ut === void 0)
-      return this.ut = new Set(Object.keys(t)), this.render(t);
-    for (const i of this.ut)
-      t[i] == null && (this.ut.delete(i), i.includes("-") ? e.removeProperty(i) : e[i] = null);
-    for (const i in t) {
-      const s = t[i];
-      if (s != null) {
-        this.ut.add(i);
-        const r = typeof s == "string" && s.endsWith(me);
-        i.includes("-") || r ? e.setProperty(i, r ? s.slice(0, -11) : s, r ? Rt : "") : e[i] = s;
-      }
-    }
-    return _;
-  }
-}), ve = E`
+var V = Object.defineProperty;
+var q = (a, t, e) => t in a ? V(a, t, { enumerable: !0, configurable: !0, writable: !0, value: e }) : a[t] = e;
+var B = (a, t, e) => (q(a, typeof t != "symbol" ? t + "" : t, e), e);
+import { css as U, LitElement as R, html as v } from "lit";
+import { classMap as M } from "lit/directives/class-map.js";
+import { styleMap as x } from "lit/directives/style-map.js";
+const G = U`
   :host {
     --font-fam:  Roboto, -apple-system, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --outer-color:#444;
@@ -876,7 +212,18 @@ const Rt = "important", me = " !" + Rt, x = jt(class extends zt {
     background: var(--dial-background);
     background-image:var(--dial-gradient);
   }
-`, y = (o) => st(255, Math.round(Number(o))), D = (o) => y(o * 255), B = (o) => st(1, o / 255), st = (o, t) => Math.max(0, Math.min(o, t)), L = (o) => o === void 0 ? 1 : (typeof o == "string" && o.indexOf("%") > 0 && (o = Number(o.split("%")[0]) / 100), o = Number(Number(o).toFixed(3)), isNaN(o) ? 1 : st(1, o)), nt = {
+`, m = (a) => k(255, Math.round(Number(a))), f = (a) => m(a * 255), p = (a) => k(1, a / 255), k = (a, t) => Math.max(0, Math.min(a, t)), W = (a) => a <= 0.04045 ? a / 12.92 : Math.pow((a + 0.055) / 1.055, 2.4), K = (a) => a <= 31308e-7 ? 12.92 * a : 1.055 * Math.pow(a, 1 / 2.4) - 0.055, Y = (a) => {
+  a = (a % 360 + 360) % 360;
+  const t = 1 - Math.abs(a / 60 % 2 - 1);
+  return a < 60 ? [1, t, 0] : a < 120 ? [t, 1, 0] : a < 180 ? [0, 1, t] : a < 240 ? [0, t, 1] : a < 300 ? [t, 0, 1] : [1, 0, t];
+}, L = (a, t, e) => {
+  let r = t - a;
+  return r > 180 ? r -= 360 : r < -180 && (r += 360), (a + r * e + 360) % 360;
+}, A = (a) => Math.round(a * 1e3) / 1e3, N = (a, t) => [
+  a[0][0] * t[0] + a[0][1] * t[1] + a[0][2] * t[2],
+  a[1][0] * t[0] + a[1][1] * t[1] + a[1][2] * t[2],
+  a[2][0] * t[0] + a[2][1] * t[1] + a[2][2] * t[2]
+], y = (a) => a === void 0 ? 1 : (typeof a == "string" && a.indexOf("%") > 0 && (a = Number(a.split("%")[0]) / 100), a = Number(Number(a).toFixed(3)), isNaN(a) ? 1 : k(1, a)), I = {
   aliceblue: "#F0F8FF",
   antiquewhite: "#FAEBD7",
   aqua: "#00FFFF",
@@ -1026,100 +373,116 @@ const Rt = "important", me = " !" + Rt, x = jt(class extends zt {
   yellow: "#FFFF00",
   yellowgreen: "#9ACD32"
 };
-class c {
-  constructor(t, e, i, s) {
-    return c.isBaseConstructor(t) ? (this.r = y(t.r), this.g = y(t.g), this.b = y(t.b), t.a !== void 0 && (this.a = L(t.a)), this) : c.parse(t, e, i, s);
+class h {
+  constructor(t, e, r, s) {
+    return h.isBaseConstructor(t) ? (this.r = m(t.r), this.g = m(t.g), this.b = m(t.b), t.a !== void 0 && (this.a = y(t.a)), this) : h.parse(t, e, r, s);
   }
-  static parse(t, e, i, s) {
-    if (c.isBaseConstructor(t))
-      return new c(t);
-    if (e !== void 0 && i !== void 0) {
-      let r = y(t);
-      return e = y(e), i = y(i), s !== void 0 && (s = L(s)), new c({ r, g: e, b: i, a: s });
+  static parse(t, e, r, s) {
+    if (h.isBaseConstructor(t))
+      return new h(t);
+    if (e !== void 0 && r !== void 0) {
+      let i = m(t);
+      return e = m(e), r = m(r), s !== void 0 && (s = y(s)), new h({ r: i, g: e, b: r, a: s });
     }
     if (Array.isArray(t))
-      return c.fromArray(t);
+      return h.fromArray(t);
     if (typeof t == "string") {
-      let r;
-      if (e !== void 0 && Number(e) <= 1 && Number(e) >= 0 && (r = Number(e)), t.startsWith("#"))
-        return c.fromHex(t, r);
-      if (nt[t.toLowerCase()])
-        return c.fromNamed(t, r);
+      let i;
+      if (e !== void 0 && Number(e) <= 1 && Number(e) >= 0 && (i = Number(e)), t.startsWith("#"))
+        return h.fromHex(t, i);
+      if (I[t.toLowerCase()])
+        return h.fromNamed(t, i);
       if (t.startsWith("rgb"))
-        return c.fromRgbString(t);
+        return h.fromRgbString(t);
       if (t === "transparent") {
-        let n, a, l, h;
-        return n = a = l = h = 0, new c({ r: n, g: a, b: l, a: h });
+        let n, l, o, c;
+        return n = l = o = c = 0, new h({ r: n, g: l, b: o, a: c });
       } else
         return null;
-    } else if (typeof t == "object") {
-      if (t.a !== void 0 && (this.a = L(t.a)), t.h !== void 0) {
-        let r = {};
-        if (t.v !== void 0)
-          r = c.fromHsv(t);
-        else if (t.l !== void 0)
-          r = c.fromHsl(t);
-        else
-          return c.fromArray([0, 0, 0]);
-        return r.a = t.a !== void 0 ? L(t.a) : void 0, new c(r);
-      }
-      return t.c !== void 0 ? c.fromCMYK(t) : this;
-    }
-    return c.fromArray([0, 0, 0]);
+    } else if (typeof t == "object")
+      return t.a !== void 0 && (this.a = y(t.a)), t.h !== void 0 ? t.l !== void 0 && t.c !== void 0 ? h.fromOklch(t) : t.v !== void 0 ? h.fromHsv(t) : t.l !== void 0 ? h.fromHsl(t) : t.w !== void 0 ? h.fromHwb(t) : null : t.c !== void 0 ? h.fromCMYK(t) : this;
+    return h.fromArray([0, 0, 0]);
   }
   static isBaseConstructor(t) {
     return typeof t == "object" && t.r !== void 0 && t.g !== void 0 && t.b !== void 0;
   }
   static fromNamed(t, e) {
-    return c.fromHex(nt[t.toLowerCase()], e);
+    return h.fromHex(I[t.toLowerCase()], e);
   }
   static fromArray(t) {
-    t = t.filter((i) => i !== "" && isFinite(i));
+    t = t.filter((r) => r !== "" && isFinite(r));
     const e = {
-      r: y(t[0]),
-      g: y(t[1]),
-      b: y(t[2])
+      r: m(t[0]),
+      g: m(t[1]),
+      b: m(t[2])
     };
-    return t[3] !== void 0 && (e.a = L(t[3])), new c(e);
+    return t[3] !== void 0 && (e.a = y(t[3])), new h(e);
   }
   static fromHex(t, e) {
     t = t.replace("#", ""), (t.length === 3 || t.length === 4) && (t = t.split("").map((s) => s + s).join(""));
-    let i = t.match(/[A-Za-z0-9]{2}/g).map((s) => parseInt(s, 16));
-    return i.length === 4 ? i[3] /= 255 : e !== void 0 && (i[3] = e), c.fromArray(i);
+    let r = t.match(/[A-Za-z0-9]{2}/g).map((s) => parseInt(s, 16));
+    return r.length === 4 ? r[3] /= 255 : e !== void 0 && (r[3] = e), h.fromArray(r);
   }
   static fromRgbString(t) {
     if (t.includes(","))
-      return c.fromArray(t.split("(")[1].split(")")[0].split(","));
-    const e = t.replace("/", " ").split("(")[1].replace(")", "").split(" ").filter((i) => i !== "" && isFinite(Number(i)));
-    return c.fromArray(e);
+      return h.fromArray(t.split("(")[1].split(")")[0].split(","));
+    const e = t.replace("/", " ").split("(")[1].replace(")", "").split(" ").filter((r) => r !== "" && isFinite(Number(r)));
+    return h.fromArray(e);
   }
-  static fromHsv({ h: t, s: e, v: i }) {
-    e = e / 100, i = i / 100;
-    const s = Math.floor(t / 60 % 6), r = t / 60 - s, n = i * (1 - e), a = i * (1 - r * e), l = i * (1 - (1 - r) * e), h = [
-      [i, l, n],
-      [a, i, n],
-      [n, i, l],
-      [n, a, i],
-      [l, n, i],
-      [i, n, a]
-    ][s].map((p) => Math.round(p * 256));
-    return new c({ r: y(h[0]), g: y(h[1]), b: y(h[2]) });
+  static fromHsv({ h: t, s: e, v: r }) {
+    e = e / 100, r = r / 100;
+    const s = Math.floor(t / 60 % 6), i = t / 60 - s, n = r * (1 - e), l = r * (1 - i * e), o = r * (1 - (1 - i) * e), u = [
+      [r, o, n],
+      [l, r, n],
+      [n, r, o],
+      [n, l, r],
+      [o, n, r],
+      [r, n, l]
+    ][s].map((d) => Math.round(d * 256));
+    return new h({ r: m(u[0]), g: m(u[1]), b: m(u[2]) });
   }
-  static fromHsl({ h: t, s: e, l: i }) {
-    e /= 100, i /= 100;
-    const s = (1 - Math.abs(2 * i - 1)) * e, r = s * (1 - Math.abs(t / 60 % 2 - 1)), n = i - s / 2;
-    let a = 0, l = 0, h = 0;
-    return 0 <= t && t < 60 ? (a = s, l = r, h = 0) : 60 <= t && t < 120 ? (a = r, l = s, h = 0) : 120 <= t && t < 180 ? (a = 0, l = s, h = r) : 180 <= t && t < 240 ? (a = 0, l = r, h = s) : 240 <= t && t < 300 ? (a = r, l = 0, h = s) : 300 <= t && t < 360 && (a = s, l = 0, h = r), new c({
-      r: D(n + a),
-      g: D(n + l),
-      b: D(n + h)
+  static fromHsl({ h: t, s: e, l: r }) {
+    e /= 100, r /= 100;
+    const s = (1 - Math.abs(2 * r - 1)) * e, i = s * (1 - Math.abs(t / 60 % 2 - 1)), n = r - s / 2;
+    let l = 0, o = 0, c = 0;
+    return 0 <= t && t < 60 ? (l = s, o = i, c = 0) : 60 <= t && t < 120 ? (l = i, o = s, c = 0) : 120 <= t && t < 180 ? (l = 0, o = s, c = i) : 180 <= t && t < 240 ? (l = 0, o = i, c = s) : 240 <= t && t < 300 ? (l = i, o = 0, c = s) : 300 <= t && t < 360 && (l = s, o = 0, c = i), new h({
+      r: f(n + l),
+      g: f(n + o),
+      b: f(n + c)
     });
   }
-  static fromCMYK({ c: t, m: e, y: i, k: s, a: r }) {
-    const n = (a) => D(
-      1 - Math.min(1, a / 100 * (1 - s) + s)
+  static fromCMYK({ c: t, m: e, y: r, k: s, a: i }) {
+    s = Number(s) / 100;
+    const n = (l) => f(
+      1 - Math.min(1, Number(l) / 100 * (1 - s) + s)
     );
-    return new c({ r: n(t), b: n(e), g: n(i), a: r });
+    return new h({ r: n(t), g: n(e), b: n(r), a: i });
+  }
+  static fromHwb({ h: t, w: e, b: r, a: s }) {
+    e = Number(e) / 100, r = Number(r) / 100;
+    let i;
+    if (e + r >= 1) {
+      const n = e / (e + r);
+      i = [n, n, n];
+    } else {
+      const n = Y(Number(t)), l = 1 - e - r;
+      i = n.map((o) => o * l + e);
+    }
+    return new h({
+      r: f(i[0]),
+      g: f(i[1]),
+      b: f(i[2]),
+      a: s
+    });
+  }
+  static fromOklch({ l: t, c: e, h: r, a: s }) {
+    t = k(1, Number(t)), e = Math.max(0, Number(e)), r = Number(r) % 360;
+    const i = r * Math.PI / 180, n = e * Math.cos(i), l = e * Math.sin(i), o = t + 0.3963377774 * n + 0.2158037573 * l, c = t - 0.1055613458 * n - 0.0638541728 * l, u = t - 0.0894841775 * n - 1.291485548 * l, d = [o ** 3, c ** 3, u ** 3], g = N([
+      [4.0767416621, -3.3077115913, 0.2309699292],
+      [-1.2684380046, 2.6097574011, -0.3413193965],
+      [-0.0041960863, -0.7034186147, 1.707614701]
+    ], d).map((w) => m(255 * K(Math.max(0, w))));
+    return new h({ r: g[0], g: g[1], b: g[2], a: y(s) });
   }
   /** Getters **/
   get alpha() {
@@ -1132,8 +495,8 @@ class c {
     return [this.r, this.g, this.b, this.alpha];
   }
   get rgbObj() {
-    let { r: t, g: e, b: i } = this;
-    return { r: t, g: e, b: i, a: this.alpha };
+    let { r: t, g: e, b: r } = this;
+    return { r: t, g: e, b: r, a: this.alpha };
   }
   get css() {
     return this.rgbString;
@@ -1152,53 +515,92 @@ class c {
   }
   get rgbaHex() {
     let t = this.rgba;
-    return t[3] = D(t[3]), `#${t.map((e) => e.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+    return t[3] = f(t[3]), `#${t.map((e) => e.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
   }
   get hsv() {
-    const t = B(this.r), e = B(this.g), i = B(this.b), s = Math.min(t, e, i), r = Math.max(t, e, i);
+    const t = p(this.r), e = p(this.g), r = p(this.b), s = Math.min(t, e, r), i = Math.max(t, e, r);
     let n;
-    const a = r, l = r - s;
-    l === 0 ? n = 0 : r === t ? n = 60 * ((e - i) / l) % 360 : r === e ? n = 60 * ((i - t) / l) + 120 : r === i ? n = 60 * ((t - e) / l) + 240 : n = 0, n < 0 && (n += 360);
-    const h = r === 0 ? 0 : 1 - s / r;
+    const l = i, o = i - s;
+    o === 0 ? n = 0 : i === t ? n = 60 * ((e - r) / o) % 360 : i === e ? n = 60 * ((r - t) / o) + 120 : i === r ? n = 60 * ((t - e) / o) + 240 : n = 0, n < 0 && (n += 360);
+    const c = i === 0 ? 0 : 1 - s / i;
     return {
       h: Math.round(n),
-      s: Math.round(h * 100),
-      v: Math.round(a * 100),
+      s: Math.round(c * 100),
+      v: Math.round(l * 100),
       a: this.alpha
     };
   }
+  get hsla() {
+    return this.hsl;
+  }
+  get hsva() {
+    return this.hsv;
+  }
   get hsl() {
-    const t = B(this.r), e = B(this.g), i = B(this.b), s = Math.max(t, e, i), r = Math.min(t, e, i);
-    let n, a;
-    const l = (s + r) / 2;
-    if (s === r)
-      n = a = 0;
+    const t = p(this.r), e = p(this.g), r = p(this.b), s = Math.max(t, e, r), i = Math.min(t, e, r);
+    let n, l;
+    const o = (s + i) / 2;
+    if (s === i)
+      n = l = 0;
     else {
-      const h = s - r;
-      switch (a = l > 0.5 ? h / (2 - s - r) : h / (s + r), s) {
+      const c = s - i;
+      switch (l = o > 0.5 ? c / (2 - s - i) : c / (s + i), s) {
         case t:
-          n = (e - i) / h + (e < i ? 6 : 0);
+          n = (e - r) / c + (e < r ? 6 : 0);
           break;
         case e:
-          n = (i - t) / h + 2;
+          n = (r - t) / c + 2;
           break;
-        case i:
-          n = (t - e) / h + 4;
+        case r:
+          n = (t - e) / c + 4;
           break;
       }
       n /= 6;
     }
     return {
       h: Math.round(n * 360),
-      s: Math.round(a * 100),
-      l: Math.round(l * 100),
+      s: Math.round(l * 100),
+      l: Math.round(o * 100),
       a: this.alpha
     };
   }
   get cmyk() {
-    let t, e, i, s;
-    const r = parseFloat(this.r) / 255, n = parseFloat(this.g) / 255, a = parseFloat(this.b) / 255;
-    return s = 1 - Math.max(r, n, a), s === 1 ? t = e = i = 0 : (t = (1 - r - s) / (1 - s), e = (1 - n - s) / (1 - s), i = (1 - a - s) / (1 - s)), t = Math.round(100 * t), e = Math.round(100 * e), i = Math.round(100 * i), s = Math.round(100 * s), this.alpha ? { c: t, m: e, y: i, k: s, a: this.alpha } : { c: t, m: e, y: i, k: s };
+    let t, e, r, s;
+    const i = parseFloat(this.r) / 255, n = parseFloat(this.g) / 255, l = parseFloat(this.b) / 255;
+    s = 1 - Math.max(i, n, l), s === 1 ? t = e = r = 0 : (t = (1 - i - s) / (1 - s), e = (1 - n - s) / (1 - s), r = (1 - l - s) / (1 - s)), t = Math.round(100 * t), e = Math.round(100 * e), r = Math.round(100 * r), s = Math.round(100 * s);
+    const o = { c: t, m: e, y: r, k: s };
+    return this.a !== void 0 && (o.a = this.alpha), o;
+  }
+  get cmyka() {
+    return this.cmyk;
+  }
+  get hwba() {
+    return this.hwb;
+  }
+  get hwb() {
+    const t = p(this.r), e = p(this.g), r = p(this.b), s = Math.max(t, e, r), i = Math.min(t, e, r), n = Math.round(i * 100), l = Math.round((1 - s) * 100);
+    return { h: this.hsl.h, w: n, b: l, a: this.alpha };
+  }
+  get oklch() {
+    const { r: t, g: e, b: r, a: s } = this, n = [t / 255, e / 255, r / 255].map(W), o = N([
+      [0.4122214708, 0.5363325363, 0.0514459929],
+      [0.2119034982, 0.6806995451, 0.1073969566],
+      [0.0883024619, 0.2817188376, 0.6299787005]
+    ], n).map(Math.cbrt), [c, u, d] = N([
+      [0.2104542553, 0.793617785, -0.0040720468],
+      [1.9779984951, -2.428592205, 0.4505937099],
+      [0.0259040371, 0.7827717662, -0.808675766]
+    ], o), b = Math.sqrt(u ** 2 + d ** 2);
+    let g = Math.atan2(d, u) * 180 / Math.PI;
+    return g < 0 && (g += 360), { l: c, c: b, h: g, a: s };
+  }
+  get oklchString() {
+    const { l: t, c: e, h: r } = this.oklch;
+    return `oklch(${A(t)} ${A(e)} ${A(r)})`;
+  }
+  get oklchaString() {
+    const { l: t, c: e, h: r, a: s } = this.oklch;
+    return `oklch(${A(t)} ${A(e)} ${A(r)} / ${s})`;
   }
   get hslString() {
     const t = this.hsl;
@@ -1208,6 +610,10 @@ class c {
     const t = this.hsl;
     return `hsla(${t.h}, ${t.s}%, ${t.l}%, ${t.a})`;
   }
+  get hsvString() {
+    const { h: t, s: e, v: r } = this.hsv;
+    return `hsv(${t}, ${e}%, ${r}%)`;
+  }
   get cmykString() {
     const t = this.cmyk;
     return `cmyk(${t.c}%, ${t.m}%, ${t.y}%, ${t.k}%)`;
@@ -1216,64 +622,132 @@ class c {
     const t = this.cmyk;
     return `cmyka(${t.c}%, ${t.m}%, ${t.y}%, ${t.k}%, ${t.a})`;
   }
+  get hwbString() {
+    const { h: t, w: e, b: r } = this.hwb;
+    return `hwb(${t} ${e}% ${r}%)`;
+  }
+  get hwbaString() {
+    const { h: t, w: e, b: r, a: s } = this.hwb;
+    return `hwb(${t} ${e}% ${r}% / ${s})`;
+  }
+  get isGrayScale() {
+    return this.r === this.g && this.g === this.b;
+  }
   /** Functions **/
-  toString(t = "rgb") {
-    let e;
+  toString(t = "rgb", e = {}) {
+    const r = !!e.modern;
+    if (t === "hwb" || t === "hwba") {
+      const { h: s, w: i, b: n } = this.hwb, l = this.alpha, o = this.a !== void 0;
+      return r ? o || t === "hwba" ? `hwb(${s} ${i}% ${n}% / ${l})` : `hwb(${s} ${i}% ${n}%)` : o || t === "hwba" ? `hwb(${s}, ${i}%, ${n}%, ${l})` : `hwb(${s}, ${i}%, ${n}%)`;
+    }
+    if (r && (t === "rgb" || t === void 0))
+      return this.a === void 0 ? `rgb(${this.r} ${this.g} ${this.b})` : `rgb(${this.r} ${this.g} ${this.b} / ${this.alpha})`;
+    if (r && (t === "hsl" || t === "hsla")) {
+      const s = this.hsl;
+      return this.a === void 0 && t === "hsl" ? `hsl(${s.h} ${s.s}% ${s.l}%)` : `hsl(${s.h} ${s.s}% ${s.l}% / ${s.a})`;
+    }
     switch (t) {
       case "rgb":
-        e = this.rgbString;
-        break;
+        return this.rgbString;
       case "hex":
-        e = this.hex;
-        break;
+        return this.hex;
       case "rgbaHex":
-        e = this.hexa;
-        break;
+        return this.hexa;
       case "hsl":
-        e = this.hslString;
-        break;
+        return this.hslString;
       case "hsla":
-        e = this.hslaString;
-        break;
+        return this.hslaString;
+      case "hsv":
+        return this.hsvString;
       case "cmyk":
-        e = this.cmykString;
-        break;
+        return this.cmykString;
       case "cmyka":
-        e = this.cmykaString;
-        break;
+        return this.cmykaString;
+      case "oklch":
+        return this.oklchString;
+      case "oklcha":
+        return this.oklchaString;
       default:
-        e = this.rgbString;
-        break;
+        return this.rgbString;
     }
-    return e;
   }
-  mix(t, e = 0.5) {
-    const i = this.rgba;
-    i[3] = D(i[3]);
-    const s = new c(t).rgba;
-    s[3] = D(s[3]), e = L(e);
-    const r = i.map((n, a) => {
-      const l = s[a], h = l < n, p = h ? n - l : l - n, d = Math.round(p * e);
-      return h ? n - d : d + n;
+  mix(t, e = 0.5, r = "rgb") {
+    if (r === "oklch") {
+      const l = this.oklch, o = h.parse(t).oklch, c = y(e);
+      return h.fromOklch({
+        l: l.l + (o.l - l.l) * c,
+        c: l.c + (o.c - l.c) * c,
+        h: L(l.h, o.h, c),
+        a: this.alpha + (h.parse(t).alpha - this.alpha) * c
+      });
+    }
+    if (r === "hsl") {
+      const l = this.hsl, o = h.parse(t).hsl, c = y(e);
+      return h.fromHsl({
+        h: L(l.h, o.h, c),
+        s: l.s + (o.s - l.s) * c,
+        l: l.l + (o.l - l.l) * c,
+        a: this.alpha + (h.parse(t).alpha - this.alpha) * c
+      });
+    }
+    const s = this.rgba;
+    s[3] = f(s[3]);
+    const i = h.parse(t).rgba;
+    i[3] = f(i[3]), e = y(e);
+    const n = s.map((l, o) => {
+      const c = i[o], u = c < l, d = u ? l - c : c - l, b = Math.round(d * e);
+      return u ? l - b : b + l;
     });
-    return r[3] = B(r[3]), c.fromArray(r);
+    return n[3] = p(n[3]), h.fromArray(n);
   }
-  adjustSatLum(t, e, i) {
+  adjustSatLum(t, e, r) {
     const s = this.hsl;
-    let r = s[t], n = (i ? r : 100 - r) * e;
-    return s[t] = st(100, i ? r - n : r + n), s.a = this.a, new c(s);
+    let i = s[t], n = (r ? i : 100 - i) * e;
+    return s[t] = k(100, r ? i - n : i + n), s.a = this.a, h.parse(s);
   }
-  lighten(t, e = !1) {
-    return this.adjustSatLum("l", t, e);
+  lighten(t, e = "hsl") {
+    if (e === "oklch") {
+      const r = this.oklch;
+      return h.fromOklch({
+        l: k(1, r.l + (1 - r.l) * t),
+        c: r.c,
+        h: r.h,
+        a: this.alpha
+      });
+    }
+    return this.adjustSatLum("l", t, !1);
   }
-  darken(t) {
-    return this.lighten(t, !0);
+  darken(t, e = "hsl") {
+    if (e === "oklch") {
+      const r = this.oklch;
+      return h.fromOklch({
+        l: k(1, r.l - r.l * t),
+        c: r.c,
+        h: r.h,
+        a: this.alpha
+      });
+    }
+    return this.adjustSatLum("l", t, !0);
   }
-  saturate(t, e = !1) {
-    return this.adjustSatLum("s", t, e);
+  saturate(t, e = !1, r = "hsl") {
+    if (r === "oklch") {
+      const s = this.oklch, i = e ? s.c * (1 - Math.abs(t)) : s.c * (1 + t);
+      return h.fromOklch({ l: s.l, c: Math.max(0, i), h: s.h, a: this.alpha });
+    }
+    return t === 0 ? this : (t < 0 && (e = !0, t = -t), this.adjustSatLum("s", t, e));
   }
-  desaturate(t) {
-    return this.saturate(t, !0);
+  desaturate(t, e = "hsl") {
+    if (e === "oklch") {
+      const i = this.oklch;
+      return h.fromOklch({
+        l: i.l,
+        c: Math.max(0, i.c * (1 - t)),
+        h: i.h,
+        a: this.alpha
+      });
+    }
+    const { h: r, l: s } = this.hsl;
+    return t >= 1 ? h.fromHsl({ h: r, l: s, s: 0 }) : h.fromHsl({ h: r, l: s, s: k(100, s * (1 - t)) });
   }
   grayscale() {
     return this.desaturate(1);
@@ -1283,55 +757,147 @@ class c {
   }
   hue(t) {
     const e = this.hsl;
-    return e.h = Math.round(e.h + t) % 360, e.a = this.a, new c(e);
+    return e.h = Math.round(e.h + t) % 360, e.a = this.a, h.parse(e);
   }
   fadeIn(t, e) {
-    let i = this.alpha;
-    const { r: s, g: r, b: n } = this;
-    let a = (1 - i) * t;
-    return i = e ? i - a : i + a, c({ r: s, g: r, b: n, a: i });
+    let r = this.alpha;
+    const { r: s, g: i, b: n } = this;
+    let l = (1 - r) * t;
+    return r = e ? r - l : r + l, h.parse({ r: s, g: i, b: n, a: r });
   }
   fadeOut(t) {
     return this.fadeIn(t, !0);
   }
   negate() {
     let t = this.rgb.map((e) => 255 - e);
-    return this.a !== void 0 && t.push(this.alpha), c.fromArray(t);
+    return this.a !== void 0 && t.push(this.alpha), h.fromArray(t);
+  }
+  toAlpha(t) {
+    return h.parse({ ...this.rgbObj, a: t });
+  }
+  toHSVSaturation(t) {
+    return h.parse({ ...this.hsv, s: t });
+  }
+  toHSLSaturation(t) {
+    return h.parse({ ...this.hsl, s: t });
+  }
+  toLuminance(t) {
+    return h.parse({ ...this.hsl, l: t });
+  }
+  toHue(t) {
+    return h.fromHsl({ ...this.hsl, h: t % 360 });
+  }
+  toValue(t) {
+    return h.parse({ ...this.hsv, v: t });
+  }
+  toOklchLightness(t) {
+    const e = this.oklch;
+    return e.l = k(1, Number(t)), h.fromOklch(e);
+  }
+  toChroma(t) {
+    const e = this.oklch;
+    return e.c = Math.max(0, Number(t)), h.fromOklch(e);
+  }
+  getShades(t = 10, e = "hsl", r = 0.95, s = 0.05) {
+    if (t < 2)
+      return [this];
+    const i = [], n = (r - s) / (t - 1);
+    if (e === "hsl") {
+      const { h: l, s: o } = this.hsl;
+      for (let c = 0; c < t; c++) {
+        const u = r * 100 - c * n * 100;
+        i.push(h.fromHsl({ h: l, s: o, l: u }));
+      }
+    } else {
+      const { h: l, c: o, a: c } = this.oklch;
+      for (let u = 0; u < t; u++) {
+        const d = r - u * n;
+        i.push(h.fromOklch({ l: d, c: o, h: l, a: c }));
+      }
+    }
+    return i;
+  }
+  /** WCAG 2.1 accessibility helpers **/
+  get relativeLuminance() {
+    const t = (e) => {
+      const r = e / 255;
+      return r <= 0.03928 ? r / 12.92 : Math.pow((r + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * t(this.r) + 0.7152 * t(this.g) + 0.0722 * t(this.b);
+  }
+  contrast(t) {
+    const e = this.relativeLuminance, r = h.parse(t).relativeLuminance, [s, i] = e >= r ? [e, r] : [r, e];
+    return (s + 0.05) / (i + 0.05);
+  }
+  isReadable(t, { level: e = "AA", size: r = "normal" } = {}) {
+    const s = this.contrast(t);
+    return e === "AAA" ? r === "large" ? s >= 4.5 : s >= 7 : r === "large" ? s >= 3 : s >= 4.5;
+  }
+  /** Value equality **/
+  equals(t) {
+    const e = h.parse(t);
+    return this.r === e.r && this.g === e.g && this.b === e.b && this.alpha === e.alpha;
+  }
+  /** Color harmonies (return arrays of Color instances) **/
+  complementary() {
+    return [this, this.hue(180)];
+  }
+  analogous(t = 30) {
+    return [this.hue(-t), this, this.hue(t)];
+  }
+  triadic() {
+    return [this, this.hue(120), this.hue(240)];
+  }
+  tetradic(t = 60) {
+    return [this, this.hue(t), this.hue(180), this.hue(180 + t)];
+  }
+  /** Nearest HTML named color (brute-force against namedColors) **/
+  static nearestNamed(t) {
+    const e = t instanceof h ? t : h.parse(t);
+    let r = null, s = 1 / 0;
+    for (const [i, n] of Object.entries(I)) {
+      const l = h.fromHex(n), o = (l.r - e.r) ** 2 + (l.g - e.g) ** 2 + (l.b - e.b) ** 2;
+      o < s && (s = o, r = i);
+    }
+    return r;
+  }
+  nearestNamed() {
+    return h.nearestNamed(this);
   }
 }
-const It = (o) => {
+const C = (a) => {
   try {
-    return o != null && o.constructor && o.constructor.name.toLowerCase();
+    return a != null && a.constructor && a.constructor.name.toLowerCase();
   } catch {
-    return console.warn({ noonemadeyou: o }), "undefinable";
+    return console.warn({ noonemadeyou: a }), "undefinable";
   }
-}, S = (o, t) => (
+}, F = (a, t) => (
   // brace yourself for the punchline
-  t === null ? o === "null" || o === "nullOrUndef" : t === void 0 ? o === "undefined" || o === "nullOrUndef" : typeof t === o && It(t) === o
-), Vt = ["boolean", "number", "string", "array", "object", "date", "function", "null", "undefined", "nullOrUndef"], ut = {
-  boolean: (o) => S("boolean", o),
-  bool: (o) => S("boolean", o),
-  number: (o) => S("number", o),
-  string: (o) => S("string", o),
-  array: (o) => Array.isArray(o),
-  object: (o) => S("object", o),
-  date: (o) => It(o) === "date" && typeof o == "object",
-  function: (o) => S("function", o),
-  null: (o) => S("null", o),
-  undefined: (o) => S("undefined", o),
-  nullOrUndef: (o) => S("nullOrUndef", o),
-  primitive: (o) => Vt.slice(0, 3).includes(typeof o),
-  custom: (o) => !fe(o),
-  snum: (o) => o != null && o !== "" && !isNaN(Number(o))
-}, fe = (o) => Vt.find((t) => ut[t](o));
-class gt {
+  t === null ? a === "null" || a === "nullOrUndef" : t === void 0 ? a === "undefined" || a === "nullOrUndef" : typeof t === a && C(t) === a
+), z = ["boolean", "number", "string", "array", "object", "date", "function", "null", "undefined", "nullOrUndef"], H = {
+  boolean: (a) => F("boolean", a),
+  bool: (a) => F("boolean", a),
+  number: (a) => F("number", a),
+  string: (a) => F("string", a),
+  array: (a) => Array.isArray(a),
+  object: (a) => F("object", a),
+  date: (a) => C(a) === "date" && typeof a == "object",
+  function: (a) => F("function", a),
+  null: (a) => F("null", a),
+  undefined: (a) => F("undefined", a),
+  nullOrUndef: (a) => F("nullOrUndef", a),
+  primitive: (a) => z.slice(0, 3).includes(typeof a),
+  custom: (a) => !X(a),
+  snum: (a) => a != null && a !== "" && !isNaN(Number(a))
+}, X = (a) => z.find((t) => H[t](a));
+class O {
   constructor(t = null, e = null) {
     this.min = t, this.max = e;
   }
-  static create(t, e = null, i = null, s) {
-    e = e ?? Math.min(...t), i = i ?? Math.max(...t);
-    let r = new gt(e, i);
-    return r.val = s, r;
+  static create(t, e = null, r = null, s) {
+    e = e ?? Math.min(...t), r = r ?? Math.max(...t);
+    let i = new O(e, r);
+    return i.val = s, i;
   }
   get spread() {
     return this.max - this.min;
@@ -1355,36 +921,36 @@ class gt {
     this._val = t;
   }
 }
-const ye = (o, t) => {
+const Z = (a, t) => {
   let e = !1;
-  return o.split(",").length < 2 ? (t("scale", "invalid scaleValues attribute string"), null) : o.split(",").map((i, s) => (i = i.trim(), s || (e = i.endsWith("%")), i.endsWith("%") ? (s && !e && t("scale", "Error: mixture of percent and number values found in scaleValues"), i = Number(i.replace("%", "")) / 100, (i < 0 || i > 100) && t("scale", "Percentage scale values must begin with 0% and end with 100%")) : (s && e && t("scale", "Error: mixture of percent and number values found in scaleValues"), i = Number(i)), isNaN(i) && t("scale", "Error parsing scale values. Enter comma-separated scale from low to high. Append with % for a percent scale"), i));
+  return a.split(",").length < 2 ? (t("scale", "invalid scaleValues attribute string"), null) : a.split(",").map((r, s) => (r = r.trim(), s || (e = r.endsWith("%")), r.endsWith("%") ? (s && !e && t("scale", "Error: mixture of percent and number values found in scaleValues"), r = Number(r.replace("%", "")) / 100, (r < 0 || r > 100) && t("scale", "Percentage scale values must begin with 0% and end with 100%")) : (s && e && t("scale", "Error: mixture of percent and number values found in scaleValues"), r = Number(r)), isNaN(r) && t("scale", "Error parsing scale values. Enter comma-separated scale from low to high. Append with % for a percent scale"), r));
 };
-class bt {
-  constructor(t, { fluid: e, reversed: i, dataItem: s } = {}) {
-    this.fluid = e, this.reversed = i, this.dataItem = s, this.initInputs(t);
+class j {
+  constructor(t, { fluid: e, reversed: r, dataItem: s } = {}) {
+    this.fluid = e, this.reversed = r, this.dataItem = s, this.initInputs(t);
   }
   static fromScaleAttributes(t, e) {
-    let { values: i, colors: s, min: r, max: n, fluid: a } = t, l = !0, h = (d, u) => {
-      l = !1, e(d, u);
+    let { values: r, colors: s, min: i, max: n, fluid: l } = t, o = !0, c = (d, b) => {
+      o = !1, e(d, b);
     };
-    if (i = Array.isArray(i) ? i : ye(i, h), !l)
+    if (r = Array.isArray(r) ? r : Z(r, c), !o)
       return null;
-    const p = gt.create(i, r, n);
-    if (s = Array.isArray(s) ? s.map((d) => c.parse(d)) : s.split(",").map((d) => c.parse(d.trim())), s.length === i.length - 1) {
-      let d = s.map((u, b) => ({
-        color: u,
-        pos: p.pctAtVal(i[b])
+    const u = O.create(r, i, n);
+    if (s = Array.isArray(s) ? s.map((d) => h.parse(d)) : s.split(",").map((d) => h.parse(d.trim())), s.length === r.length - 1) {
+      let d = s.map((b, g) => ({
+        color: b,
+        pos: u.pctAtVal(r[g])
       }));
-      return new bt(d, { fluid: a, dataItem: p });
+      return new j(d, { fluid: l, dataItem: u });
     } else
-      h("scale", "colors.length should be scaleValues.length - 1.");
+      c("scale", "colors.length should be scaleValues.length - 1.");
   }
   initInputs(t) {
-    let e = Array.isArray(t[0]) ? [...t].map((i) => ({ pos: Number(i[0]), color: c.parse(i[1]), lbl: i[2] })) : [...t];
+    let e = Array.isArray(t[0]) ? [...t].map((r) => ({ pos: Number(r[0]), color: h.parse(r[1]), lbl: r[2] })) : [...t];
     try {
-      e = xe(e, "pos"), this.reversed && (e = e.reverse()), this.inputs = e.map((i, s) => (i.index = s, i));
-    } catch (i) {
-      console.warn({ inputsSort: i, inputs: e });
+      e = J(e, "pos"), this.reversed && (e = e.reverse()), this.inputs = e.map((r, s) => (r.index = s, r));
+    } catch (r) {
+      console.warn({ inputsSort: r, inputs: e });
     }
   }
   addThreshold(t, e) {
@@ -1392,33 +958,33 @@ class bt {
   }
   removeThreshold(t) {
     let e = [...this.inputs];
-    e.splice(e.findIndex((i) => i.pos === t), 1), this.initInputs(e);
+    e.splice(e.findIndex((r) => r.pos === t), 1), this.initInputs(e);
   }
   get spread() {
     return this.dataItem.spread;
   }
   get posFromVal() {
     return (t) => {
-      if (ut.nullOrUndef(t))
+      if (H.nullOrUndef(t))
         return this.dataItem.pct;
-      let { min: e, max: i } = this.dataItem, s = (t - e) / (i - e);
+      let { min: e, max: r } = this.dataItem, s = (t - e) / (r - e);
       return Math.max(0, Math.min(s, 1));
     };
   }
   getColor(t, e) {
-    var i;
+    var b;
     if (e && (t = this.posFromVal(t)), isNaN(t))
       return "#ccc";
-    let s = this.stops.findIndex((b) => b.pos >= t);
-    if (t <= 0 || !s)
+    let r = this.stops.findIndex((g) => g.pos >= t);
+    if (t <= 0 || !r)
       return this.colors[0];
-    if (s === -1)
+    if (r === -1)
       return this.colors[this.colors.length - 1];
-    let r = Math.max(0, s - 1);
+    let s = Math.max(0, r - 1);
     if (!this.fluid)
-      return (i = this.stops[r]) == null ? void 0 : i.color;
-    let { stops: n, positions: a } = this, l = n[s].color, h = n[r].color, p = n[s].pos, d = n[r].pos, u = (t - p) / (d - p);
-    return isNaN(u) && console.warn({ p1: p, p2: d, pos: t, positions: a, i1: s, i2: r }), c.parse(l).mix(h, u);
+      return (b = this.stops[s]) == null ? void 0 : b.color;
+    let { stops: i, positions: n } = this, l = i[r].color, o = i[s].color, c = i[r].pos, u = i[s].pos, d = (t - c) / (u - c);
+    return isNaN(d) && console.warn({ p1: c, p2: u, pos: t, positions: n, i1: r, i2: s }), h.parse(l).mix(o, d);
   }
   get valFromPos() {
     return (t) => {
@@ -1428,17 +994,17 @@ class bt {
   }
   get ranges() {
     let t = [...this.positions], e = [...this.inputs];
-    return t.map((i, s) => {
-      let r = i, n = t[s + 1] ?? 1, a = e[s].color;
+    return t.map((s, i) => {
+      let n = s, l = t[i + 1] ?? 1, o = e[i].color;
       return {
-        posFrom: 1 - n,
-        posTo: 1 - r,
-        color: a,
-        lbl: e[s].lbl,
-        from: n,
-        to: r,
-        limit: t[s - 1] ?? 0,
-        size: n - r
+        posFrom: 1 - l,
+        posTo: 1 - n,
+        color: o,
+        lbl: e[i].lbl,
+        from: l,
+        to: n,
+        limit: t[i - 1] ?? 0,
+        size: l - n
       };
     });
   }
@@ -1455,1034 +1021,52 @@ class bt {
     let { inputs: t, fluid: e } = this;
     if (t = [...t, { pos: 1, color: t[t.length - 1].color }], e) {
       t.length - 1;
-      const i = (s) => {
-        var r;
-        let n = t[s].pos;
-        if (n === 1)
-          return n;
-        let a = (((r = t[s + 1]) == null ? void 0 : r.pos) ?? 1) - n;
-        return n + a / 2;
+      const r = (s) => {
+        var o;
+        let i = t[s].pos;
+        if (i === 1)
+          return i;
+        let l = (((o = t[s + 1]) == null ? void 0 : o.pos) ?? 1) - i;
+        return i + l / 2;
       };
-      return this.inputs.map((s, r) => ({
+      return this.inputs.map((s, i) => ({
         color: s.color,
-        pos: i(r)
+        pos: r(i)
       }));
     }
-    return this.inputs.flatMap(({ color: i, pos: s }, r) => {
+    return this.inputs.flatMap(({ color: r, pos: s }, i) => {
       var n;
       return [
-        { color: i, pos: s },
-        { color: i, pos: ((n = this.inputs[r + 1]) == null ? void 0 : n.pos) ?? 1 }
+        { color: r, pos: s },
+        { color: r, pos: ((n = this.inputs[i + 1]) == null ? void 0 : n.pos) ?? 1 }
       ];
     });
   }
   get scaledStops() {
-    return (t, e, i = 1, s = 0) => {
-      let r = this.dataItem.min - t, n = e - this.dataItem.max, a = this.spread + n + r, l = this.stops.map((u) => this.valFromPos(u.pos));
-      l[0] = t, this.fluid && l.push(this.dataItem.max);
-      let h = l.map((u) => u - t), p = [...this.stops];
+    return (t, e, r = 1, s = 0) => {
+      let i = this.dataItem.min - t, n = e - this.dataItem.max, l = this.spread + n + i, o = this.stops.map((g) => this.valFromPos(g.pos));
+      o[0] = t, this.fluid && o.push(this.dataItem.max);
+      let c = o.map((g) => g - t), u = [...this.stops];
       if (this.fluid) {
-        let u = { color: p[p.length - 1].color, pos: 1 };
-        p.push(u);
+        let g = { color: u[u.length - 1].color, pos: 1 };
+        u.push(g);
       }
-      let d = h.map((u) => s + u / a * i);
-      return p.map((u, b) => `${u.color} ${(d[b] * 100).toFixed(1)}%`);
+      let d = c.map((g) => s + g / l * r);
+      return u.map((g, w) => `${g.color} ${(d[w] * 100).toFixed(1)}%`);
     };
   }
   get stopCss() {
     return this.stops.map(({ color: t, pos: e }) => `${t} ${(e * 100).toFixed(1)}%`).join(", ");
   }
 }
-const xe = (o, t) => o.sort((e, i) => {
-  let s = t === void 0 ? e : e[t], r = t === void 0 ? i : i[t];
-  if (!isNaN(s) && !isNaN(r))
-    return s - r;
-  if (typeof s == "string" && typeof r == "string")
-    return s < r ? -1 : s > r ? 1 : 0;
-}), R = (o, t, e = "color-update") => {
-  const i = e.includes("color") ? { color: t } : t;
-  let s = new CustomEvent(e, {
-    bubbles: !0,
-    composed: !0,
-    detail: i
-  });
-  o.dispatchEvent(s);
-}, Xt = (o = 3, t) => {
-  let e = 0, i = 100, s = 50, r = null, n = !1;
-  t && (i = t.s, t.hasOwnProperty("v") ? (r = t.v, s = null, n = !0) : s = t.l);
-  const a = [];
-  let l, h;
-  const p = (d, u) => `${d.css} ${(u * 100).toFixed(1)}%`;
-  for (; e < 360; )
-    l = c.parse(n ? { h: e, s: i, v: r } : { h: e, s: i, l: s }), h = e / 360, a.push(p(l, h)), e += o;
-  return e = 359, l = c.parse(n ? { h: e, s: i, v: r } : { h: e, s: i, l: s }), h = 1, a.push(p(l, h)), a.join(", ");
-}, Z = f`<svg stroke='currentColor' fill='none' stroke-width='0' viewBox='0 0 24 24'>
-  <path d='M13 7H7V5H13V7Z' fill='currentColor'></path>
-  <path d='M13 11H7V9H13V11Z' fill='currentColor'></path>
-  <path d='M7 15H13V13H7V15Z' fill='currentColor'></path>
-  <path fill-rule='evenodd' clip-rule='evenodd' d='M3 19V1H17V5H21V23H7V19H3ZM15 17V3H5V17H15ZM17 7V19H9V21H19V7H17Z' fill='currentColor'></path>
-</svg>`, J = class extends k {
-  constructor() {
-    super(), this.gradient = { backgroundImage: `linear-gradient(90deg, ${Xt(24)})` }, this.width = 400, this.sliderStyle = { display: "none" };
-  }
-  firstUpdated() {
-    let t = this.renderRoot.querySelector("lit-movable");
-    t.onmovestart = () => {
-      R(this.renderRoot, { sliding: !0 }, "sliding-hue");
-    }, t.onmoveend = () => {
-      R(this.renderRoot, { sliding: !1 }, "sliding-hue");
-    }, t.onmove = ({ posLeft: e }) => this.selectHue({ offsetX: e }), this.sliderStyle = this.sliderCss(this.hue);
-  }
-  get sliderBounds() {
-    let t = this.width / 360, e = Number(this.hue) * t, i = 0 - e, s = this.width - e;
-    return { min: i, max: s, posLeft: e };
-  }
-  get sliderCss() {
-    return (t) => (this.color.hsx && (t = this.color.hsx.h), t === void 0 && (t = this.color.hsl.h), { backgroundColor: c.parse({ h: t, s: 100, l: 50 }).css });
-  }
-  willUpdate(t) {
-    var e;
-    if (t.get("hue") && isFinite(this.hue)) {
-      if ((e = this.color) != null && e.hsx)
-        return;
-      let i = this.hue;
-      this.sliderStyle = this.sliderCss(i);
-    }
-  }
-  selectHue(t) {
-    let e = 360 / this.width, i = t.offsetX, s = Math.max(0, Math.min(359, Math.round(i * e))), r = this.renderRoot.querySelector("a"), n = new CustomEvent("hue-update", {
-      bubbles: !0,
-      composed: !0,
-      detail: { h: s }
-    });
-    r.dispatchEvent(n), this.sliderStyle = this.sliderCss(s);
-  }
-  render() {
-    return f`
-      <div style=${x(this.gradient)} class='bar' @click='${this.selectHue}'>
-        <lit-movable horizontal='${this.sliderBounds.min}, ${this.sliderBounds.max}' posLeft='${this.sliderBounds.posLeft}'>
-          <a class='slider' style=${x(this.sliderCss(this.h))}></a>
-        </lit-movable>
-
-      </div>`;
-  }
-};
-g(J, "properties", {
-  hue: { type: Number },
-  color: { type: Object },
-  gradient: { type: String, attribute: !1 },
-  sliderStyle: { type: String, attribute: !1 },
-  sliderBounds: { type: Object },
-  width: { type: Number, attribute: !1 }
-}), g(J, "styles", E`
-    :host > div {
-      display: block;
-      width: ${Dt(J.width)}px;
-      height: 15px;
-      cursor: pointer;
-      position: relative;
-    }
-
-    :host .slider {
-      position: absolute;
-      top: -1px;
-      height: 17px;
-      width: 8px;
-      margin-left: -4px;
-      box-shadow: 0 0 3px #111, inset 0 0 2px white;
-    }
-  `);
-let $e = J;
-customElements.define("hue-bar", $e);
-const qt = E`
-  height: 100%;
-  width: 100%;
-  position: absolute;
-  z-index: -1;
-  background: linear-gradient(45deg, rgba(0, 0, 0, 0.125) 25%, transparent 0, transparent 75%, rgba(0, 0, 0, 0.125) 0, rgba(0, 0, 0, 0.125) 0), linear-gradient(45deg, rgba(0, 0, 0, 0.125) 25%, transparent 0, transparent 75%, rgba(0, 0, 0, 0.125) 0, rgba(0, 0, 0, 0.125) 0), #fff;
-  background-repeat: repeat, repeat;
-  background-position: 0 0, 6px 6px;
-  background-size: 12px 12px, 12px 12px;
-`, Yt = E`
-  display: inline-block;
-  width: 69px;
-  padding: .325rem .5rem;
-  font-size: .9rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--input-color);
-  appearance: none;
-  background-color: var(--input-bg);
-  background-clip: padding-box;
-  border: 1px solid var(--form-border-color);
-  border-radius: 3px;
-  transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
-`, Wt = E`
-  color: var(--input-active-color);
-  background-color: var(--input-active-bg);
-  border-color: var(--input-active-border-color);
-  outline: 0;
-  box-shadow: var(--input-active-box-shadow);
-`, we = E`
-  :host{
-    --font-fam: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    --bg-color:rgb(30 41 59);
-    --label-color: #ccc;
-    --form-border-color: #495057;
-    --input-active-border-color: #86b7fe;
-    --input-bg: #020617;
-    --input-active-bg: #4682B4;
-    --input-color: #ccc;
-    --input-active-color: #333;
-    --input-active-box-shadow: 0 2px 5px #ccc;
-    --button-active-bg: #0C5B9D;
-    --button-active-color:white;
-    --outer-box-shadow:0 4px 12px #111;
-  }
-    :host > .outer {
-      position: relative;
-      background-color: var(--bg-color);
-      height: 250px;
-      width: 400px;
-      display: block;
-      padding: 10px;
-      margin: 10px;
-      box-shadow: var(--outer-box-shadow);
-    }
-    .d-flex {
-      display: flex;
-      width: 100%;
-      margin-top: 15px;
-    }
-    .w-30 {
-      width: 30%;
-    }
-    .w-40 {
-      width: 40%;
-      position: relative;
-      height:210px;
-    }
-    :host .form-control {
-      ${Yt}
-    }
-    :host .form-control:focus {
-      ${Wt}
-    }
-    :host label {
-      width: 12px;
-      display: inline-block;
-      color: var(--label-color);
-      font-family: var(--font-fam);
-    }
-    :host .hsl-mode{
-      padding-left:16px;
-      margin-top:18px;
-    }
-    :host .button{
-      padding: .325rem .5rem;
-      background-color: var(--input-bg);
-      border: 1px solid var(--form-border-color);
-      font-family: var(--font-fam);
-      color:var(--input-color);
-      cursor: pointer;
-      font-size: .9rem;
-    }
-    :host div.hex{
-      margin-top:27px;
-      white-space: nowrap;
-      position: relative;
-    }
-  :host dialog{
-    opacity: 0;
-    width:177px;
-    position: absolute;
-    bottom:30px;
-    left:0px;
-    z-index: 3;
-    border: 1px solid transparent;
-    outline:transparent;
-    box-shadow:var(--outer-box-shadow);
-    background-color: var(--input-bg);
-    transition: opacity .3s;
-  }
-  :host dialog.open{
-    opacity: 1;
-  }
-  :host dialog *{
-    color:var(--input-color);
-  }
-  :host dialog a.copy-item{
-    margin-bottom:5px;
-    white-space: nowrap;
-    display: block;
-    width: 180px;
-    cursor: pointer;
-  }
-  :host dialog input.form-control{
-    font-size: 12px;
-    display: inline-block;
-    vertical-align: middle;
-    width:132px;
-    padding-bottom: 2px;
-    border-bottom-right-radius: 4px;
-    border-top-right-radius: 4px;
-    pointer-events: none;
-  }
-  :host dialog button.button{
-    display: inline-block;
-    vertical-align: middle;
-    margin-left:-5px;
-    font-size: 12px;
-    height:27px;
-    width:27px;
-    border-bottom-right-radius: 3px;
-    border-top-right-radius: 3px;
-    box-sizing: border-box;
-    overflow: hidden;
-    outline:none;
-    background-color: transparent;
-  }
-  :host dialog a.copy-item:hover .button,
-  :host dialog a.copy-item:hover input.form-control,
-  :host dialog a.copy-item:hover path{
-    color:var(--button-active-color);
-    background-color: var(--button-active-bg);
-    fill:var(--button-active-color);
-    cursor: pointer;
-  }
-  :host dialog .button svg{
-     height:15px;
-     width:15px;
-     margin-left:-3px;
-   }
-  :host div.hex input{
-      border-bottom-right-radius: 0;
-      border-top-right-radius: 0;
-      vertical-align: middle;
-      display: inline-block;
-    }
-    :host .button.copy{
-      padding:8px 6px 5px 5px;
-      position:relative;
-      position:relative;
-      border-left:0;
-      border-bottom-right-radius: 3px;
-      border-top-right-radius: 3px;
-      height:34px;
-      display: inline-block;
-      box-sizing: border-box;
-      overflow: hidden;
-      vertical-align: middle;
-    }
-    :host .button.copy svg{
-      height:16px;
-      width:15px;
-      margin-right:-2px;
-    }
-  :host .button.copy span{
-    font-size: 10px;
-    position:relative;
-    top:-3px;
-  }
-    :host a.button.l{
-      border-top-left-radius: 3px;
-      border-bottom-left-radius: 3px;
-    }
-    :host a.button.r{
-      border-top-right-radius: 3px;
-      border-bottom-right-radius: 3px;
-      border-left:none;
-    }
-    :host a.button.active{
-      color: #eee;
-      background-color: var(--button-active-bg);
-      cursor:default;
-    }
-    :host .ok{
-      position:absolute;
-      bottom:0;
-      right:0;
-    }
-    :host .ok a{
-      border-radius:3px;
-      padding:6px 12px;
-    }
-    :host .swatch{
-      height:14px;
-      width:14px;
-      display: inline-block;
-      position:relative;
-      top:2px;
-      margin-left:3px;
-    }
-    :host .swatch span{
-      position: absolute;
-      z-index: 1;
-      top:0;
-      left:0;
-      height:100%;
-      width:100%;
-    }
-    :host .swatch span.checky{
-      ${qt}
-      z-index: 0;
-    }
-  `, Ae = E`
-  :host > div {
-    margin-bottom: 8px;
-    display: block;
-    position: relative;
-  }
-
-  :host label {
-    width: 12px;
-    display: inline-block;
-    color: var(--label-color);
-    font-family: var(--font-fam);
-  }
-
-  :host .form-control {
-    ${Yt}
-  }
-
-  :host .form-control:focus {
-    ${Wt}
-  }
-
-  :host .preview-bar {
-    height: 4px;
-    width: 85.5px;
-    position: absolute;
-    bottom: 0px;
-    right: 17.5px;
-    --pct: 0;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  :host .preview-bar:after {
-    position: absolute;
-    content: '';
-    background-image: var(--preview);
-    background-color: transparent;
-    border-bottom-left-radius: 3px;
-    border-bottom-right-radius: 3px;
-    box-shadow: inset 0 -1px 1px var(--form-border-color);
-    height: 100%;
-    width: 100%;
-  }
-
-  :host > div.active .preview-bar {
-    width: 128px;
-    bottom: -23px;
-    right: -9px;
-    height: 10px;
-    border: 8px solid var(--input-bg);
-    box-shadow:var(--input-active-box-shadow);
-    pointer-events: all;
-    z-index: 2;
-    cursor: pointer;
-
-  }
-  :host > div.active .preview-bar:after {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-  :host .preview-bar .pct {
-    bottom: -3px;
-    margin-top: -.75px;
-    position: absolute;
-    width: 3px;
-    height: 11px;
-    background: 0 0;
-    left: var(--pct);
-    display: inline-block;
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  :host .preview-bar .pct:before {
-    content: "";
-    height: 7px;
-    width: 5px;
-    position: absolute;
-    left: -2.5px;
-    top: 2.5px;
-    background-color: #fff;
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  }
-  :host .active .preview-bar .pct:before{
-
-    width:7px;
-    height:11px;
-    left:-3.5px;
-    top:-1px;
-  }
-  :host .transparent-checks {
-    ${qt}
-    border-bottom-left-radius: 3px;
-    border-bottom-right-radius: 3px;
-  }
-  :host div.active .transparent-checks {
-    border-bottom-left-radius: 0px;
-    border-bottom-right-radius: 0px;
-  }
-`, ke = {
-  r: "R (red) channel",
-  g: "G (green) channel",
-  b: "B (blue) channel",
-  h: "H (hue) channel",
-  s: "S (saturation) channel",
-  v: "V (value / brightness) channel",
-  l: "L (luminosity) channel",
-  a: "A (alpha / opacity) channel"
-};
-class at extends k {
-  constructor() {
-    super(), g(this, "valueChange", (t, e = null) => {
-      e = e ?? Number(this.renderRoot.querySelector("input").value), this.channel === "a" && (e /= 100), this.c[this.channel] = e;
-      let i = c.parse(this.c);
-      this.group !== "rgb" && (i.hsx = this.c), this.c = this.group === "rgb" ? this.color.rgbObj : this.isHsl ? this.color.hsl : this.color.hsv, R(this.renderRoot, i);
-    });
-  }
-  clickPreview(t) {
-    const e = Math.max(0, Math.min(t.offsetX, 128));
-    let i = Math.round(e / 128 * this.max);
-    this.channel === "a" && (i = Number((e / 127).toFixed(2))), this.valueChange(null, i), this.setActive(!1);
-  }
-  setActive(t) {
-    this.active = t, t && this.renderRoot.querySelector("input").select();
-  }
-  setPreviewGradient() {
-    let t;
-    this.group === "rgb" ? t = this.color.rgbObj : this.color.hsx ? t = this.color.hsx : t = this.isHsl ? this.color.hsl : this.color.hsv, this.c = t;
-    let e = this.group, i = this.channel;
-    const s = i === "a";
-    this.v = t[i], s && (this.v *= 100);
-    let r = 255, n, a;
-    if (e !== "rgb" || i === "a")
-      if (i === "h") {
-        r = this.max = 359, this.previewGradient = {
-          "--preview": `linear-gradient(90deg, ${Xt(24, t)})`,
-          "--pct": `${100 * (t.h / r)}%`
-        };
-        return;
-      } else
-        s ? r = 1 : r = 100;
-    if (this.max = r, n = { ...t }, a = n, n[this.channel] = 0, n = c.parse(n), a[this.channel] = r, a = c.parse(a), this.channel === "l") {
-      let l = { ...t };
-      l.l = 50, this.previewGradient = {
-        "--preview": `linear-gradient(90deg, ${n.hex}, ${c.parse(l).hex}, ${a.hex})`,
-        "--pct": `${100 * (t[this.channel] / r)}%`
-      };
-    } else
-      this.previewGradient = {
-        "--preview": `linear-gradient(90deg, ${s ? n.css : n.hex}, ${s ? a.css : a.hex})`,
-        "--pct": `${100 * (t[this.channel] / r)}%`
-      };
-  }
-  willUpdate(t) {
-    this.setPreviewGradient();
-  }
-  render() {
-    const t = this.channel === "a" ? f`<div class='transparent-checks'></div>` : null, e = this.channel === "a" ? 100 : this.max;
-    return f`
-      <div class='${P({ active: this.active })}'>
-        <label for=channel_${this.ch} >${this.channel.toUpperCase()}</label>
-        <input id=channel_${this.ch} aria-label='${ke[this.channel]}'
-          class='form-control' .value='${Math.round(this.v)}'
-          type='number' min='0' max='${e}'
-          @input='${this.valueChange}'
-          @focus='${() => this.setActive(!0)}'
-          @blur='${() => this.setActive(!1)}'
-        />
-        <div class='preview-bar' style='${x(this.previewGradient)}' @mousedown='${this.clickPreview}'>
-          <div class='pct'></div>
-          ${t}
-        </div>
-      </div>`;
-  }
-}
-g(at, "properties", {
-  group: { type: String },
-  channel: { type: String },
-  color: { type: Object },
-  isHsl: { type: Boolean },
-  c: { type: Object, state: !0, attribute: !1 },
-  previewGradient: { type: Object, state: !0, attribute: !1 },
-  active: { type: Boolean, state: !0, attribute: !1 },
-  max: { type: Number, state: !0, attribute: !1 },
-  v: { type: Number, state: !0, attribute: !1 }
-}), g(at, "styles", Ae);
-customElements.define("color-input-channel", at);
-class lt extends k {
-  constructor() {
-    super(), this.isHsl = !0, this.circlePos = { top: 0, left: 0, bounds: { x: "", y: "" } }, this.size = 160;
-  }
-  setColor(t) {
-    R(this.renderRoot, t);
-  }
-  setCircleCss(t, e) {
-    let i = `${t}`, s = `${e}`, r = { x: `0, ${this.size}`, y: `0,${this.size}` };
-    this.circlePos = { top: s, left: i, bounds: r };
-  }
-  pickCoord({ offsetX: t, offsetY: e }) {
-    let i = t, s = e;
-    const { size: r, hsw: n, isHsl: a, color: l } = this;
-    let h = (r - s) / r;
-    h = Math.round(h * 100);
-    let p = Math.round(i / r * 100), d = { h: n.h, s: p, [a ? "l" : "v"]: h }, u = a ? c.fromHsl(d) : c.fromHsv(d);
-    this.setCircleCss(i, s), u.a = l.alpha, u.hsx = d, u.fromHSLCanvas = !0, this.setColor(u);
-  }
-  debouncePaintDetail(t) {
-    clearTimeout(this.bouncer), this.bouncer = setTimeout(() => this.paintHSL(t, !0), 50), this.paintHSL(t, !1);
-  }
-  // todo: test assumption that this perf lag (lit warning)
-  //  is ok due to rendering canvas post update
-  paintHSL(t, e = null) {
-    if (this.debounceMode && e === null)
-      return this.debouncePaintDetail(t);
-    const { ctx: i, color: s, isHsl: r, size: n } = this;
-    if (!i)
-      return;
-    let a = s;
-    t = t ?? r ? a.hsl : a.hsv, t.w = r ? t.l : t.v;
-    let { h: l, s: h, w: p } = t, d = this.hsw = { h: l, s: h, w: p }, u = n / 100;
-    const b = r ? (w, A, H) => `hsl(${w}, ${A}%, ${100 - H}%)` : (w, A, H) => c.fromHsv({ h: w, s: A, v: 100 - H }).hex;
-    let $ = e === !1 ? 4 : 1;
-    for (let w = 0; w < 100; w += $)
-      for (let A = 0; A < 100; A += $)
-        i.fillStyle = b(l, w, A), i.fillRect(w, A, w + $, A + $);
-    this.setCircleCss(d.s * u, n - t.w * u);
-  }
-  willUpdate(t) {
-    var e;
-    if (t.has("color") || t.has("isHsl")) {
-      if ((e = this.color) != null && e.hsx) {
-        if (this.color.fromHSLCanvas) {
-          delete this.color.fromHSLCanvas;
-          return;
-        }
-        return this.paintHSL(this.color.hsx);
-      }
-      this.paintHSL();
-    }
-  }
-  firstUpdated(t) {
-    let e = this.renderRoot.querySelector("canvas");
-    this.ctx = e.getContext("2d"), this.paintHSL();
-  }
-  circleMove({ posTop: t, posLeft: e }) {
-    this.pickCoord({ offsetX: e, offsetY: t });
-  }
-  render() {
-    let t = { height: this.size + "p", width: this.size + "px" }, { top: e, left: i, bounds: s } = this.circlePos;
-    return f`
-      <div class='outer' @click='${this.pickCoord}' style='${x(t)}'>
-        <canvas height='100' width='100'></canvas>
-        <lit-movable
-          boundsX='${s.x}' boundsY='${s.y}'
-          posTop='${e}' posLeft='${i}' .onmove='${(r) => this.circleMove(r)}'>
-          <div class='circle'></div>
-        </lit-movable>
-      </div>`;
-  }
-}
-g(lt, "properties", {
-  color: { type: Object },
-  isHsl: { type: Boolean },
-  size: { type: Number },
-  debounceMode: { type: Boolean },
-  ctx: { type: Object, state: !0, attribute: !1 },
-  hsw: { type: Object, state: !0, attribute: !1 },
-  circlePos: { type: Object, state: !0, attribute: !1 }
-}), g(lt, "styles", E`
-    :host .outer {
-      position: absolute;
-      top: 0;
-      right: 0;
-    }
-
-    :host .outer canvas {
-      height: inherit;
-      width: inherit;
-      cursor: pointer;
-    }
-
-    :host .circle {
-      height: 12px;
-      width: 12px;
-      border: solid 2px #eee;
-      border-radius: 50%;
-      box-shadow: 0 0 3px #000, inset 0 0 1px #fff;
-      position: absolute;
-      margin: -8px;
-      mix-blend-mode: difference;
-    }
-  `);
-customElements.define("hsl-canvas", lt);
-const et = (o) => isFinite(o) ? Number(o) : Number(o.replace(/[^0-9.\-]/g, "")), Ht = (o) => (o = Number(o), (isNaN(o) || [void 0, null].includes(o)) && (o = 0), o);
-class v {
-  constructor(t, e) {
-    this.x = Ht(t), this.y = Ht(e);
-  }
-  static fromPointerEvent(t) {
-    const { pageX: e, pageY: i } = t;
-    return new v(e, i);
-  }
-  static fromElementStyle(t) {
-    let e = et(t.style.left ?? 0), i = et(t.style.top ?? 0);
-    return new v(e, i);
-  }
-  static fromObject({ x: t, y: e }) {
-    return new v(t, e);
-  }
-  get top() {
-    return this.y;
-  }
-  set top(t) {
-    this.y = t;
-  }
-  get left() {
-    return this.x;
-  }
-  set left(t) {
-    this.x = t;
-  }
-}
-const Se = (o) => {
-  const t = v.fromPointerEvent(o), e = o.target.getBoundingClientRect();
-  let i = t.x - (e.left + document.body.scrollLeft), s = t.y - (e.top + document.body.scrollTop);
-  return new v(i, s);
-};
-class C {
-  constructor(t = -1 / 0, e = 1 / 0) {
-    this.min = t, this.max = e, this.attr = "";
-  }
-  get constrained() {
-    return this.min === this.max;
-  }
-  get unconstrained() {
-    return this.min === -1 / 0 && this.max === 1 / 0;
-  }
-  static fromString(t = null, e = 0) {
-    if (!t)
-      return new C();
-    if (t === "null")
-      return new C(0, 0);
-    let [i, s] = t.split(",").map((n) => Number(n.trim()) + e), r = new C(i, s);
-    return r.attr = t, r;
-  }
-}
-class Gt extends k {
-  constructor() {
-    super(), g(this, "_target"), g(this, "_targetSelector", null), g(this, "_boundsX", new C()), g(this, "_boundsY", new C()), g(this, "isMoving", !1), g(this, "moveState", {}), g(this, "_vertical", null), g(this, "_horizontal", null), g(this, "_posTop", null), g(this, "_posLeft", null), g(this, "_grid", 1), g(this, "pointerId");
-  }
-  get vertical() {
-    return this._vertical;
-  }
-  set vertical(t) {
-    this.boundsY = t, this.boundsX = "null", this._vertical = t;
-  }
-  get horizontal() {
-    return this._horizontal;
-  }
-  set horizontal(t) {
-    this.boundsX = t, this.boundsY = "null", this._horizontal = t;
-  }
-  set posTop(t) {
-    t = Number(t), this._posTop = t, this.target && (this.target.style.top = t + "px");
-  }
-  get posTop() {
-    return this._posTop;
-  }
-  set posLeft(t) {
-    t = Number(t), this._posLeft = t, this.target && (this.target.style.left = t + "px");
-  }
-  get posLeft() {
-    return this._posLeft;
-  }
-  get grid() {
-    return this._grid;
-  }
-  set grid(t) {
-    t > 0 && t < 1 / 0 ? this._grid = t : this._grid = 1;
-  }
-  get bounds() {
-    return {
-      left: this._boundsX,
-      top: this._boundsY
-    };
-  }
-  set targetSelector(t) {
-    this._targetSelector = t, this._retryTarget = document.querySelector(t) === null, this._target = document.querySelector(t);
-  }
-  get targetSelector() {
-    return this._targetSelector;
-  }
-  get target() {
-    return this._target ?? this;
-  }
-  set target(t) {
-    this._target = t;
-  }
-  get boundsX() {
-    return this._boundsX;
-  }
-  set boundsX(t) {
-    var e;
-    this._boundsX = C.fromString(t, et(((e = this.target) == null ? void 0 : e.style.left) ?? 0)), this.bounds.left = this._boundsX;
-  }
-  get boundsY() {
-    return this._boundsY;
-  }
-  set boundsY(t) {
-    var e;
-    this._boundsY = C.fromString(t, et(((e = this.target) == null ? void 0 : e.style.top) ?? 0)), this.bounds.top = this._boundsY;
-  }
-  firstUpdated(t) {
-    this._retryTarget && (this.target = document.querySelector(this.targetSelector));
-    let { bounds: e, target: i, posTop: s, posLeft: r } = this, { offsetLeft: n, offsetTop: a, style: { left: l, top: h } } = this.target;
-    i.classList.add("--movable-base"), i.addEventListener("pointerdown", (p) => this.pointerdown(p)), i.style.position = "absolute", i.style.cursor = "pointer", r ? i.style.left = r + "px" : !l && n && (i.style.left = n + "px", e.left.constrained && (e.left.min = e.left.max = n)), s ? i.style.top = s + "px" : !h && a && (i.style.top = a + "px", e.top.constrained && (e.top.min = e.top.max = a));
-  }
-  reposition(t) {
-    if (typeof t == "object") {
-      const { eventsOnly: e, target: i } = this;
-      this.posTop = t.top, this.posLeft = t.left, i && !e && (i.style.left = t.left + "px", i.style.top = t.top + "px");
-    } else
-      this.isMoving = t;
-  }
-  moveInit(t) {
-    let e = this.moveState, { target: i, bounds: s } = this;
-    e.mouseCoord = v.fromPointerEvent(t), e.startCoord = v.fromElementStyle(i), e.moveDist = new v(0, 0), e.totalDist = new v(0, 0), e.clickOffset = Se(t), e.coords = v.fromObject(e.startCoord), e.maxX = isFinite(s.left.min) && isFinite(s.left.max) ? s.left.min + s.left.max : 1 / 0, e.maxY = isFinite(s.top.min) && isFinite(s.top.max) ? s.top.min + s.top.max : 1 / 0, this.isMoving = !0, this.reposition(!0), this.eventBroker("movestart", t);
-  }
-  eventBroker(t, e) {
-    this.moveState.posTop = this.posTop, this.moveState.posLeft = this.posLeft;
-    let i = new CustomEvent(t, {
-      bubbles: !0,
-      composed: !0,
-      detail: { ...e, ...this.moveState, element: this }
-    });
-    this.renderRoot.dispatchEvent(i);
-    let s = this[`on${t}`];
-    s && s({ ...e, ...this.moveState, me: this });
-  }
-  unbind(t) {
-    this.pointerId = null, this.isMoving = !1, document.body.removeEventListener("pointermove", (e) => this.motionHandler(e)), this.moveEnd(t);
-  }
-  moveEnd(t) {
-    document.body.removeEventListener("pointerup", (e) => this.unbind(e)), this.isMoving = this.moveState.isMoving = !1, this.reposition(!1), this.eventBroker("moveend", t);
-  }
-  motionHandler(t) {
-    t.stopPropagation();
-    let e = v.fromPointerEvent(t), i = this.moveState, { grid: s, bounds: r, shiftBehavior: n, boundsX: a, boundsY: l } = this;
-    if (i.moveDist = v.fromObject({
-      x: e.x - i.mouseCoord.x,
-      y: e.y - i.mouseCoord.y
-    }), i.mouseCoord = e, i.totalDist = v.fromObject({
-      x: i.totalDist.x + i.moveDist.x,
-      y: i.totalDist.y + i.moveDist.y
-    }), i.coords = v.fromObject({
-      x: Math.round(i.totalDist.x / s) * s + i.startCoord.x,
-      y: Math.round(i.totalDist.y / s) * s + i.startCoord.y
-    }), n && t.shiftKey && a.unconstrained && l.unconstrained) {
-      let { x: h, y: p } = i.totalDist;
-      Math.abs(h) > Math.abs(p) ? i.coords.top = i.startCoord.y : i.coords.left = i.startCoord.x;
-    } else
-      i.coords.y = Math.min(Math.max(r.top.min, i.coords.top), r.top.max), i.coords.x = Math.min(Math.max(r.left.min, i.coords.left), r.left.max);
-    isFinite(i.maxX) && (i.pctX = Math.max(r.left.min, i.coords.left) / i.maxX), isFinite(i.maxY) && (i.pctY = Math.max(r.top.min, i.coords.top) / i.maxY), this.reposition(i.coords), this.eventBroker("move", t);
-  }
-  pointerdown(t) {
-    document.body.setPointerCapture(t.pointerId), t.preventDefault(), t.stopPropagation(), t.pointerId !== void 0 && (this.pointerId = t.pointerId), document.body.addEventListener("pointerup", (e) => this.unbind(e), !1), document.body.addEventListener("pointermove", (e) => {
-      this.pointerId !== void 0 && e.pointerId === this.pointerId && this.motionHandler(e);
-    }, !1), this.moveInit(t);
-  }
-  render() {
-    return f`<slot></slot>`;
-  }
-}
-g(Gt, "properties", {
-  //set the left/top position
-  // defaults to  element.offsetTop /offsetLeft
-  posLeft: { type: Number },
-  posTop: { type: Number },
-  // target element that moves - defaults to root element
-  target: { type: Object, attribute: !1, state: !0 },
-  // selector that will set the target element that will move
-  targetSelector: { type: String },
-  // object (left:boundsX,top:boundsY)
-  bounds: { type: Object, attribute: !1, state: !0 },
-  // Both x and y default to -Infinity,Infinity.
-  // Set to boundsX="min,max" ([0,0] to restrict the axis)
-  // these are attribute string setters meant for declarative
-  // element attribute setting
-  boundsX: { type: String },
-  boundsY: { type: String },
-  // vertical="min,max" - constrain movement to y axis within min and max numbers provided.
-  // automatically disables horizontal movement
-  vertical: { type: String },
-  // horizontal="min,max" - constrain movement to x axis within min and max provided.
-  // automatically disables vertical movement
-  horizontal: { type: String },
-  //defaults to 1. snap to grid size in pixels.
-  grid: { type: Number },
-  // set to true enables shift key to constrain movement to either
-  // x or y axis (whichever is greater).
-  // Setting any bounds option automatically disables shift key behavior.
-  shiftBehavior: { type: Boolean },
-  //disables moving
-  disabled: { type: Boolean },
-  // advanced mode: Does not move the element, but fires
-  // events so you can pass to your own handler
-  eventsOnly: { type: Boolean },
-  onmovestart: { type: Object },
-  onmoveend: { type: Object },
-  onmove: { type: Object }
-});
-window.customElements.define("lit-movable", Gt);
-class ht extends k {
-  constructor() {
-    super(), g(this, "_color"), this._color = c.parse(nt.slateblue), this.isHsl = !0;
-  }
-  firstUpdated(t) {
-    this.debounceMode = !1, t.has("value") && (this.color = c.parse(this.value));
-  }
-  get color() {
-    return this._color;
-  }
-  set color(t) {
-    t = t.hsx ? t : t.rgba ? c.parse(...t.rgba) : c.parse(t), t && (this.hex = t.hex, this._color = t, R(this.renderRoot, t, "colorchanged"));
-  }
-  updateColor({ detail: { color: t } }) {
-    this.color = t;
-  }
-  setColor(t) {
-    const e = this.renderRoot.querySelector("input#hex").value, i = c.parse(e);
-    i ? this.color = i : console.log(`ignored unparsable input: ${e}`);
-  }
-  setHue({ detail: { h: t } }) {
-    let { s: e, l: i, a: s } = this.color.hsl;
-    s === 1 && (s = void 0), this.color = { h: t, s: e, l: i, a: s };
-  }
-  setHsl(t) {
-    this.isHsl = t;
-  }
-  okColor() {
-    R(this.renderRoot, this.color, "colorpicked");
-  }
-  showCopyDialog() {
-    if (this.copied = null, this.dlg = this.dlg ?? this.renderRoot.querySelector("dialog"), this.dlg.open)
-      return this.dlg.classList.remove("open"), this.dlg.close();
-    this.dlg.show(), this.dlg.classList.add("open");
-  }
-  clipboard(t) {
-    let e = this.color.toString(t);
-    window.navigator.clipboard.writeText(e).then(() => {
-      this.hideCopyDialog(e);
-    });
-  }
-  hideCopyDialog(t) {
-    if (t) {
-      this.copied = t, setTimeout(() => this.dlg.classList.remove("open"), 400), setTimeout(() => this.hideCopyDialog(), 1200);
-      return;
-    }
-    this.dlg.classList.remove("open"), this.dlg.close(), this.copied = null;
-  }
-  setSliding({ detail: t }) {
-    this.debounceMode = t.sliding;
-  }
-  render() {
-    const t = this.isHsl ? ["h", "s", "l"] : ["h", "s", "v"], e = { button: !0, active: !this.isHsl, l: !0 }, i = { button: !0, active: this.isHsl, r: !0 };
-    let s = { backgroundColor: this.color }, r = this.copied ? { textAlign: "center", display: "block" } : { display: "none" };
-    const n = this.debounceMode;
-    return f`
-      <div class='outer'>
-        <hue-bar
-          @sliding-hue='${this.setSliding}'
-          hue='${this.color.hsx ? this.color.hsx.h : this.color.hsl.h}'
-          @hue-update='${this.setHue}' .color='${this.color}'></hue-bar>
-        <div class='d-flex'>
-          <div class='col w-30'>
-            ${["r", "g", "b", "a"].map((a) => f`
-              <color-input-channel
-                group='rgb' channel='${a}' isHsl='${this.isHsl}'
-                .color='${this.color}' @color-update='${this.updateColor}' />
-            `)}
-            <div class='hex'>
-              <dialog @blur='${() => this.hideCopyDialog()}' tabindex='0'>
-                <sub class='copied' style='${x(r)}'>copied <em>${this.copied}</em></sub>
-                ${this.copied ? f`` : f`
-                  <a class='copy-item' @click=${(a) => this.clipboard("hex", a)} id='copyHex'>
-                    <input class='form-control' disabled='disabled' value='${this.color.hex}'>
-                    <button title='Copy HEX String' class='button' tabindex='0'>${Z}</button>
-                  </a>
-                  <a class='copy-item' @click=${(a) => this.clipboard("css", a)} id='copyRgb'>
-                    <input class='form-control' disabled='disabled' value='${this.color.css}'>
-                    <button title='Copy RGB String' class='button' tabindex='0'>${Z}</button>
-                  </a>
-                  <a class='copy-item'  id='copyHsl'
-                     @click=${(a) => this.clipboard(this.color.alpha < 1 ? "hsla" : "hsl", a)}>
-                    <input class='form-control' disabled='disabled'
-                           value='${this.color.toString(this.color.alpha < 1 ? "hsla" : "hsl")}'>
-                    <button title='Copy HSL String' class='button' tabindex='0'>${Z}</button>
-                  </a>
-                `}
-
-              </dialog>
-              <label for='hex'>#</label>
-              <input aria-label='Hexadecimal value (editable - accepts any valid color string)'
-                     @input='${this.setColor}' class='form-control' id='hex' placeholder='Set color'
-                     value='${this.hex}' /><a title='Show copy to clipboard menu'
-                                               @click='${this.showCopyDialog}' class='button copy'>
-              ${Z}
-              <span>&#11205;</span>
-            </a>
-
-            </div>
-          </div>
-          <div class='col w-30'>
-            ${t.map((a) => f`
-              <color-input-channel
-                group="hsl" channel="${a}" .isHsl="${this.isHsl}"
-                .color="${this.color}" @color-update="${this.updateColor}" />
-            `)}
-            <div class='hsl-mode'>
-              <a title='Use hue / saturation / value (brightness) mode'
-                 class='${P(e)}'
-                 @click='${() => this.setHsl(!1)}'>HSV</a><a
-              title='Use hue / saturation / luminosity mode'
-              class='${P(i)}'
-              @click='${() => this.setHsl(!0)}'>HSL</a>
-            </div>
-          </div>
-          <div class='w-40'>
-            <hsl-canvas .debounceMode='${n}'
-              size='${160}' .isHsl='${this.isHsl}'
-              .color='${this.color}' @color-update='${this.updateColor}'></hsl-canvas>
-            <div class='ok'>
-              <a class='button' @click='${this.okColor}'>OK
-                <span class='swatch'>
-                  <span style='${x(s)}'></span>
-                  <span class='checky'></span>
-                </span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>`;
-  }
-}
-g(ht, "properties", {
-  color: { type: Object, state: !0, attribute: !1 },
-  hex: { type: String, state: !0, attribute: !1 },
-  value: { type: String },
-  isHsl: { type: Boolean, state: !0, attribute: !1 },
-  copied: { type: String },
-  debounceMode: { type: Boolean }
-}), g(ht, "styles", we);
-window.customElements.define("color-picker", ht);
-const V = (o) => `${o}px`;
-class dt extends k {
+const J = (a, t) => a.sort((e, r) => {
+  let s = t === void 0 ? e : e[t], i = t === void 0 ? r : r[t];
+  if (!isNaN(s) && !isNaN(i))
+    return s - i;
+  if (typeof s == "string" && typeof i == "string")
+    return s < i ? -1 : s > i ? 1 : 0;
+}), S = (a) => `${a}px`;
+class E extends R {
   constructor() {
     super(), this.size = 300, this.scaleValues = "0,10,20,70,80,90,100", this.scaleColors = "#666, #888, green, yellow, orange, red", this.value = 0, this.valuePrecision = 0, this.ticks = "10", this.minorTicks = 5, this.errors = [], this.hasErrors = !1;
   }
@@ -2490,43 +1074,56 @@ class dt extends k {
     console.error({ [t + "Error"]: e }), this.errors.push({ [t + "Error"]: e }), this.hasErrors = !0;
   }
   initThresholds() {
-    let { scaleValues: t, scaleColors: e, min: i, max: s, fluidColors: r } = this;
-    const n = {
+    let { scaleValues: t, scaleColors: e, fluidColors: r } = this;
+    const s = {
       values: t,
       colors: e,
-      min: i,
-      max: s,
       fluid: r
-    }, a = (l, h) => this.errorHandler(l, h);
-    this.thresholds = bt.fromScaleAttributes(n, a), this.errors.length || (this.ticks = this.tickAttr);
+    }, i = (n, l) => this.errorHandler(n, l);
+    this.thresholds = j.fromScaleAttributes(s, i), this.errors.length || (this.ticks = this.tickAttr);
   }
   willUpdate(t) {
-    if (this.thresholds) {
-      t.has("fluidColors") && (this.thresholds.fluid = this.fluidColors), ["scaleColors", "scaleValues", "minorTicks"].some((s) => t.has(s)) && this.initThresholds();
-      const e = c.parse(getComputedStyle(this.shadowRoot.host).getPropertyValue("--hand-color"));
-      let i = this.shadowRoot.querySelector("div.dial");
-      if (i && !this.dialButtonInit) {
+    if (t.has("options") && this.options) {
+      for (const [e, r] of Object.entries(this.options))
+        e !== "options" && (this[e] = r);
+      this.errors = [], this.hasErrors = !1, this.initThresholds();
+    } else
+      this.thresholds && (t.has("fluidColors") && (this.thresholds.fluid = this.fluidColors), ["scaleColors", "scaleValues", "minorTicks"].some((r) => t.has(r)) && this.initThresholds());
+    if (this.thresholds && this.shadowRoot) {
+      const e = h.parse(
+        getComputedStyle(this.shadowRoot.host).getPropertyValue("--hand-color").trim() || "#ddd"
+      ), r = this.shadowRoot.querySelector("div.dial");
+      if (r && !this.dialButtonInit && (e != null && e.hsl)) {
         if (e.hsl.l < 40) {
-          i.style.setProperty("--center-color", e.darken(0.2));
-          let { r: s, g: r, b: n } = e.lighten(0.35), a = `radial-gradient(ellipse at center,
-      rgba(${s}, ${r}, ${n}, 1) 0%,
-      rgba(${s}, ${r}, ${n}, .8) 22%,
+          r.style.setProperty("--center-color", e.darken(0.2));
+          let { r: s, g: i, b: n } = e.lighten(0.35), l = `radial-gradient(ellipse at center,
+      rgba(${s}, ${i}, ${n}, 1) 0%,
+      rgba(${s}, ${i}, ${n}, .8) 22%,
       rgba(0,0,0, .5) 22%,
-      rgba(${s}, ${r}, ${n}, .4) 27%,
+      rgba(${s}, ${i}, ${n}, .4) 27%,
       rgba(0,0,0, .2) 100%
     )${this.plain ? "" : ",conic-gradient(from 180deg at 50.0% 50.0%,rgba(0,0,0,0) 98.00deg,rgba(255,255,255,0.3) 103.00deg, rgba(255,255,255,0.5) 180.00deg,      rgba(255,255,255,0.3) 257.00deg,      rgba(0,0,0,0) 265.00deg    )"}`;
-          i.style.setProperty("--center-gradient", a);
+          r.style.setProperty("--center-gradient", l);
         } else
-          i.style.setProperty("--center-color", e.lighten(0.2));
-        i.style.setProperty("--center-shadow", e.lighten(0.2)), this.dialButtonInit = !0;
+          r.style.setProperty("--center-color", e.lighten(0.2));
+        r.style.setProperty("--center-shadow", e.lighten(0.2)), this.dialButtonInit = !0;
       }
     }
-    t.has("options") && (Object.entries(this.options).forEach(([e, i]) => {
-      this[e] = i;
-    }), this.initThresholds()), super.willUpdate(t);
+    super.willUpdate(t);
+  }
+  connectedCallback() {
+    super.connectedCallback(), this.hasAttribute("role") || this.setAttribute("role", "meter");
   }
   firstUpdated() {
     this.initThresholds();
+  }
+  updated(t) {
+    var r;
+    if ((r = super.updated) == null || r.call(this, t), !this.thresholds)
+      return;
+    this.setAttribute("aria-valuemin", String(this.min)), this.setAttribute("aria-valuemax", String(this.max)), this.setAttribute("aria-valuenow", String(this.value));
+    const e = Number(this.value.toFixed(this.valuePrecision)).toLocaleString("en-US");
+    this.setAttribute("aria-valuetext", this.label ? `${e} ${this.label}` : e), this.label && this.setAttribute("aria-label", this.label);
   }
   get ticks() {
     return this._ticks;
@@ -2537,26 +1134,26 @@ class dt extends k {
     let e;
     if (!t || t === "thresholds")
       e = this.thresholds.ticks, t = "thresholds";
-    else if (ut.snum(t) || !t.includes(",")) {
+    else if (H.snum(t) || !t.includes(",")) {
       e = [];
-      let s = Number(t), r = this.spread / s;
-      for (let n = this.min; n < this.max; n += r) {
-        let a = Number(n.toFixed(this.valuePrecision));
-        e.push(a);
+      let s = Number(t), i = this.spread / s;
+      for (let n = this.min; n < this.max; n += i) {
+        let l = Number(n.toFixed(this.valuePrecision));
+        e.push(l);
       }
       e.push(this.max), e = Array.from(new Set(e));
     } else
       e = t.split(",").map((s) => Number(s)).filter((s) => isFinite(s));
-    let i = [];
+    let r = [];
     if (t !== "thresholds" && isFinite(this.minorTicks)) {
       let s = this.minorTicks;
-      e.slice(0, e.length - 1).forEach((r, n) => {
-        let a = e[n + 1], l = (a - r) / s;
-        for (let h = r + l; h < a; h += l)
-          i.push({ v: h, d: this.val2Deg(h) });
+      e.slice(0, e.length - 1).forEach((i, n) => {
+        let l = e[n + 1], c = (l - i) / s;
+        for (let u = i + c; u < l; u += c)
+          r.push({ v: u, d: this.val2Deg(u) });
       });
     }
-    this._minor = i, this._ticks = e.map((s) => ({ d: this.val2Deg(s), v: s }));
+    this._minor = r, this._ticks = e.map((s) => ({ d: this.val2Deg(s), v: s }));
   }
   get minor() {
     return this._minor ?? [];
@@ -2570,15 +1167,15 @@ class dt extends k {
     return (t = this.thresholds) == null ? void 0 : t.dataItem.max;
   }
   get tickSize() {
-    return V((9 + this.size / 33).toFixed(1));
+    return S((9 + this.size / 33).toFixed(1));
   }
   get transform() {
-    return (t, e = !0, i = !0) => (i && (t > 0 ? t = 0 - t : t = Math.abs(t)), `${i ? "scale(-1, 1)" : ""} translateX(-100%) translateY(-50%) rotate(${t}deg)`);
+    return (t, e = !0, r = !0) => (r && (t > 0 ? t = 0 - t : t = Math.abs(t)), `${r ? "scale(-1, 1)" : ""} translateX(-100%) translateY(-50%) rotate(${t}deg)`);
   }
   get val2Deg() {
     return (t) => {
-      let e = 270, i = 1 - (t - this.min) / this.spread;
-      return Math.max(0, Math.min(e, i * e)) % 360 - 136;
+      let e = 270, r = 1 - (t - this.min) / this.spread;
+      return Math.max(0, Math.min(e, r * e)) % 360 - 136;
     };
   }
   get spread() {
@@ -2592,12 +1189,12 @@ class dt extends k {
     };
   }
   get outerStyle() {
-    let { size: t, setDynamicOuterColor: e } = this, i = {
-      height: V(t),
-      width: V(t),
-      padding: V((t / 40).toFixed(1))
+    let { size: t, setDynamicOuterColor: e } = this, r = {
+      height: S(t),
+      width: S(t),
+      padding: S((t / 40).toFixed(1))
     };
-    return e && (i["--outer-color"] = this.valueColor), i;
+    return e && (r["--outer-color"] = this.valueColor), r;
   }
   get flipClass() {
     return (t, e) => ({
@@ -2631,7 +1228,7 @@ class dt extends k {
     return {
       boxShadow: this.plain ? "none" : `inset 0 -4px 8px ${t}`,
       outline: this.plain ? `2px solid ${t}` : "none",
-      paddingBottom: V(3),
+      paddingBottom: S(3),
       borderRadius: this.plain ? ".41em" : ".5em",
       ...e
     };
@@ -2641,10 +1238,10 @@ class dt extends k {
   }
   get tickStyle() {
     return (t, e) => {
-      let { tickSize: i, transform: s, ticks: r } = this;
+      let { tickSize: r, transform: s, ticks: i } = this;
       return {
-        fontSize: i,
-        transform: s(t.d, !0, !(e === 0 || e === r.length - 1))
+        fontSize: r,
+        transform: s(t.d, !0, !(e === 0 || e === i.length - 1))
       };
     };
   }
@@ -2654,42 +1251,42 @@ class dt extends k {
   }
   render() {
     if (!this.thresholds)
-      return f``;
+      return v``;
     const {
       dialGradient: t,
       flipClass: e,
-      labelStyle: i,
+      labelStyle: r,
       outerStyle: s,
-      fontSize: r,
+      fontSize: i,
       value: n,
-      outerClass: a,
-      labelClass: l,
-      label: h,
-      valuePrecision: p,
+      outerClass: l,
+      labelClass: o,
+      label: c,
+      valuePrecision: u,
       tickStyle: d,
-      tickAt: u,
-      ticks: b,
-      minor: $,
-      val2Deg: w
-    } = this, A = { transform: `rotate(${w(n)}deg)` };
-    return f`
-      <div class=${P(a)} style=${x(s)}>
+      tickAt: b,
+      ticks: g,
+      minor: w,
+      val2Deg: P
+    } = this, T = { transform: `rotate(${P(n)}deg)` };
+    return v`
+      <div class=${M(l)} style=${x(s)}>
         <div class="gauge-wrap">
-          ${b == null ? void 0 : b.map((H, O) => f`
-            <div class="${P(e(O, !0))}" style="${x(d(H, O))}" v="${u(O)}"></div>`)}
-          ${$ == null ? void 0 : $.map((H, O) => f`
-            <div class="${P(e(O, !1))}" style="${x(d(H, O))}" v=""></div>`)}
+          ${g == null ? void 0 : g.map((D, $) => v`
+            <div class="${M(e($, !0))}" style="${x(d(D, $))}" v="${b($)}"></div>`)}
+          ${w == null ? void 0 : w.map((D, $) => v`
+            <div class="${M(e($, !1))}" style="${x(d(D, $))}" v=""></div>`)}
 
 
-          <div class="hand" style="${x(A)}"></div>
+          <div class="hand" style="${x(T)}"></div>
           <div class="dial">
             <div class="color-band" style="${x(t)}"></div>
             <div class="dial-border"></div>
-            <div class="${P(l)}">
-              <span style="${x(i)}">
-                <strong style="${x(r)}">
-                  ${Number(n.toFixed(p)).toLocaleString("en-US")}
-                </strong><br>${h}
+            <div class="${M(o)}">
+              <span style="${x(r)}">
+                <strong style="${x(i)}">
+                  ${Number(n.toFixed(u)).toLocaleString("en-US")}
+                </strong><br>${c}
 
               </span>
         </div>
@@ -2699,7 +1296,7 @@ class dt extends k {
     `;
   }
 }
-g(dt, "styles", ve), g(dt, "properties", {
+B(E, "styles", G), B(E, "properties", {
   size: { type: Number },
   //50-1000
   scaleValues: { type: String },
@@ -2723,7 +1320,12 @@ g(dt, "styles", ve), g(dt, "properties", {
   setDynamicOuterColor: { type: Boolean },
   options: { type: Object }
 });
-customElements.define("lit-gauge", dt);
+class Q extends E {
+}
+customElements.define("live-gauge", Q);
+customElements.define("lit-gauge", class extends E {
+});
 export {
-  dt as LitGauge
+  E as LitGauge,
+  Q as LiveGauge
 };

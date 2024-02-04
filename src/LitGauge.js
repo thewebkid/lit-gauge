@@ -51,11 +51,13 @@ export class LitGauge extends LitElement {
 
   initThresholds(){
 
-    let {scaleValues, scaleColors, min, max, fluidColors} = this;
+    let {scaleValues, scaleColors, fluidColors} = this;
+    // Do not pass this.min/this.max — those getters read the previous
+    // thresholds and would lock the range when scaleValues change.
     const thresholdArgs = {
       values: scaleValues,
       colors: scaleColors,
-      min, max, fluid: fluidColors
+      fluid: fluidColors
     };
 
     const errCallback = (type, message) => this.errorHandler(type, message);
@@ -66,50 +68,77 @@ export class LitGauge extends LitElement {
   }
 
   willUpdate(props) {
-    if (this.thresholds) {
+    // Apply options before other threshold work so a full config object wins.
+    if (props.has('options') && this.options) {
+      for (const [k, v] of Object.entries(this.options)) {
+        if (k === 'options') continue;
+        this[k] = v;
+      }
+      this.errors = [];
+      this.hasErrors = false;
+      this.initThresholds();
+    } else if (this.thresholds) {
       if (props.has('fluidColors')) {
         this.thresholds.fluid = this.fluidColors;
-        //console.log(this.thresholds);
       }
       const reinit = ['scaleColors', 'scaleValues', 'minorTicks'].some(key => props.has(key));
       if (reinit) {
         this.initThresholds();
       }
-      const handColor = Color.parse(getComputedStyle(this.shadowRoot.host).getPropertyValue('--hand-color'));
-      let dial = this.shadowRoot.querySelector('div.dial');
-      if (dial && !this.dialButtonInit) {
-        //center dial button should be like the hand color
-        if (handColor.hsl.l < 40){
+    }
+
+    if (this.thresholds && this.shadowRoot) {
+      const handColor = Color.parse(
+        getComputedStyle(this.shadowRoot.host).getPropertyValue('--hand-color').trim() || '#ddd'
+      );
+      const dial = this.shadowRoot.querySelector('div.dial');
+      if (dial && !this.dialButtonInit && handColor?.hsl) {
+        // center dial button should be like the hand color
+        if (handColor.hsl.l < 40) {
           dial.style.setProperty('--center-color', handColor.darken(.2));
-          let {r,g,b} = handColor.lighten(.35);
+          let {r, g, b} = handColor.lighten(.35);
           let cg = `radial-gradient(ellipse at center,
       rgba(${r}, ${g}, ${b}, 1) 0%,
       rgba(${r}, ${g}, ${b}, .8) 22%,
       rgba(0,0,0, .5) 22%,
       rgba(${r}, ${g}, ${b}, .4) 27%,
       rgba(0,0,0, .2) 100%
-    )${this.plain ? '':',conic-gradient(from 180deg at 50.0% 50.0%,rgba(0,0,0,0) 98.00deg,rgba(255,255,255,0.3) 103.00deg, rgba(255,255,255,0.5) 180.00deg,      rgba(255,255,255,0.3) 257.00deg,      rgba(0,0,0,0) 265.00deg    )'}`;
+    )${this.plain ? '' : ',conic-gradient(from 180deg at 50.0% 50.0%,rgba(0,0,0,0) 98.00deg,rgba(255,255,255,0.3) 103.00deg, rgba(255,255,255,0.5) 180.00deg,      rgba(255,255,255,0.3) 257.00deg,      rgba(0,0,0,0) 265.00deg    )'}`;
           dial.style.setProperty('--center-gradient', cg);
-
-        }else{
+        } else {
           dial.style.setProperty('--center-color', handColor.lighten(.2));
         }
         dial.style.setProperty('--center-shadow', handColor.lighten(.2));
         this.dialButtonInit = true;
       }
     }
-    if (props.has('options')){
-      // overwrite attribs
-      Object.entries(this.options).forEach(([k, v]) => {
-        this[k] = v;
-      });
-      this.initThresholds();
-    }
     super.willUpdate(props);
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'meter');
+    }
   }
 
   firstUpdated(){
     this.initThresholds();
+  }
+
+  updated(changed) {
+    super.updated?.(changed);
+    if (!this.thresholds) {
+      return;
+    }
+    this.setAttribute('aria-valuemin', String(this.min));
+    this.setAttribute('aria-valuemax', String(this.max));
+    this.setAttribute('aria-valuenow', String(this.value));
+    const display = Number(this.value.toFixed(this.valuePrecision)).toLocaleString('en-US');
+    this.setAttribute('aria-valuetext', this.label ? `${display} ${this.label}` : display);
+    if (this.label) {
+      this.setAttribute('aria-label', this.label);
+    }
   }
 
   get ticks(){
@@ -324,4 +353,9 @@ export class LitGauge extends LitElement {
   }
 }
 
-customElements.define('lit-gauge', LitGauge);
+/** Preferred custom element name. */
+export class LiveGauge extends LitGauge {}
+
+customElements.define('live-gauge', LiveGauge);
+/** @deprecated Use <live-gauge>. Kept for backward compatibility. */
+customElements.define('lit-gauge', class LitGaugeAlias extends LitGauge {});
