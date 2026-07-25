@@ -178,7 +178,7 @@ These are the styles used to create the example screenshot in sequence
 ```
 
 ## Run local
-Uses Vite. Requires Node 18+.
+Uses Vite. Requires Node 20+.
 ```bash
 git clone https://github.com/thewebkid/lit-gauge.git
 cd ./lit-gauge
