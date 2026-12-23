@@ -1,11 +1,14 @@
-var V = Object.defineProperty;
-var q = (a, t, e) => t in a ? V(a, t, { enumerable: !0, configurable: !0, writable: !0, value: e }) : a[t] = e;
-var B = (a, t, e) => (q(a, typeof t != "symbol" ? t + "" : t, e), e);
-import { css as U, LitElement as R, html as v } from "lit";
-import { classMap as M } from "lit/directives/class-map.js";
-import { styleMap as x } from "lit/directives/style-map.js";
-const G = U`
+var G = Object.defineProperty;
+var W = (i, t, e) => t in i ? G(i, t, { enumerable: !0, configurable: !0, writable: !0, value: e }) : i[t] = e;
+var M = (i, t, e) => (W(i, typeof t != "symbol" ? t + "" : t, e), e);
+import { css as K, html as S, nothing as Y, LitElement as Z } from "lit";
+import { classMap as $ } from "lit/directives/class-map.js";
+import { styleMap as w } from "lit/directives/style-map.js";
+const X = K`
   :host {
+    display: inline-block;
+    width: var(--_lg-width);
+    height: var(--_lg-height);
     --font-fam:  Roboto, -apple-system, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --outer-color:#444;
     --hand-color: #ddd;
@@ -27,6 +30,17 @@ const G = U`
     --dial-border-width: 1px;
     --dial-border-color:#111;
     --label-min-width:3em;
+    --needle-width: 2px;
+    --pivot-size: 8%;
+    --tick-length: 5%;
+    --tick-label-offset: 0px;
+    /* used by the band and landscape variants */
+    --band-border-color: transparent;
+    --band-border-width: 0px;
+    --host-background: transparent;
+  }
+  :host([hidden]) {
+    display: none;
   }
   :host *{
     box-sizing: border-box;
@@ -37,7 +51,7 @@ const G = U`
     background: transparent;
     border: none;
     box-shadow: none;
-    display: inline-block;
+    display: block; /* keeps the host baseline at its bottom edge */
     border-radius: 50%;
   }
   :host .outer-gauge.no-lighting  .gauge-wrap{
@@ -66,6 +80,12 @@ const G = U`
     clip-path: polygon(50% 0, 100% 95%, 50% 100%, 0 95%, 50% 0);
     box-shadow: 2px 10px 2px #333;
   }
+  :host .hand.needle {
+    width: var(--needle-width);
+    left: calc(50% - var(--needle-width) / 2);
+    clip-path: none;
+    box-shadow: none;
+  }
   :host .tick {
     width: 0px;
     height: 100%;
@@ -80,7 +100,7 @@ const G = U`
     content: attr(v);
     position: absolute;
     height: 5%;
-    bottom: 91%;
+    bottom: calc(91% + var(--tick-label-offset));
     text-align: center;
     width: 80px;
     margin-left: -40px;
@@ -91,20 +111,21 @@ const G = U`
   }
   :host .tick.flip:before {
     transform: scale(1, -1);
-    bottom:92.5%;
+    bottom: calc(92.5% + var(--tick-label-offset));
   }
   :host .tick:after {
     content: '';
     position: absolute;
     background-color: var(--tick-color);
     width: 1px;
-    height: 5%;
+    height: var(--tick-length);
     bottom: 80%;
   }
   :host .tick.minor:after {
     width: .7px;
-    height: 2.5%;
+    height: calc(var(--tick-length) / 2);
     bottom: 82.2%;
+    background-color: var(--minor-tick-color, var(--tick-color));
   }
   :host div.dial {
     position: relative;
@@ -159,13 +180,13 @@ const G = U`
     border-radius: 50%;
     box-shadow:0 0 0 1px var(--center-shadow);
     //border-color: var(--center-color);
-    height: 8%;
-    width: 8%;
+    height: var(--pivot-size);
+    width: var(--pivot-size);
     position: absolute;
     display: inline-block;
     top: 50%;
     left: 50%;
-    margin:-4%;
+    margin: calc(var(--pivot-size) / -2);
     z-index: 14;
    }
   :host .color-band {
@@ -212,18 +233,18 @@ const G = U`
     background: var(--dial-background);
     background-image:var(--dial-gradient);
   }
-`, m = (a) => k(255, Math.round(Number(a))), f = (a) => m(a * 255), p = (a) => k(1, a / 255), k = (a, t) => Math.max(0, Math.min(a, t)), W = (a) => a <= 0.04045 ? a / 12.92 : Math.pow((a + 0.055) / 1.055, 2.4), K = (a) => a <= 31308e-7 ? 12.92 * a : 1.055 * Math.pow(a, 1 / 2.4) - 0.055, Y = (a) => {
-  a = (a % 360 + 360) % 360;
-  const t = 1 - Math.abs(a / 60 % 2 - 1);
-  return a < 60 ? [1, t, 0] : a < 120 ? [t, 1, 0] : a < 180 ? [0, 1, t] : a < 240 ? [0, t, 1] : a < 300 ? [t, 0, 1] : [1, 0, t];
-}, L = (a, t, e) => {
-  let r = t - a;
-  return r > 180 ? r -= 360 : r < -180 && (r += 360), (a + r * e + 360) % 360;
-}, A = (a) => Math.round(a * 1e3) / 1e3, N = (a, t) => [
-  a[0][0] * t[0] + a[0][1] * t[1] + a[0][2] * t[2],
-  a[1][0] * t[0] + a[1][1] * t[1] + a[1][2] * t[2],
-  a[2][0] * t[0] + a[2][1] * t[1] + a[2][2] * t[2]
-], y = (a) => a === void 0 ? 1 : (typeof a == "string" && a.indexOf("%") > 0 && (a = Number(a.split("%")[0]) / 100), a = Number(Number(a).toFixed(3)), isNaN(a) ? 1 : k(1, a)), I = {
+`, b = (i) => y(255, Math.round(Number(i))), f = (i) => b(i * 255), p = (i) => y(1, i / 255), y = (i, t) => Math.max(0, Math.min(i, t)), J = (i) => i <= 0.04045 ? i / 12.92 : Math.pow((i + 0.055) / 1.055, 2.4), Q = (i) => i <= 31308e-7 ? 12.92 * i : 1.055 * Math.pow(i, 1 / 2.4) - 0.055, _ = (i) => {
+  i = (i % 360 + 360) % 360;
+  const t = 1 - Math.abs(i / 60 % 2 - 1);
+  return i < 60 ? [1, t, 0] : i < 120 ? [t, 1, 0] : i < 180 ? [0, 1, t] : i < 240 ? [0, t, 1] : i < 300 ? [t, 0, 1] : [1, 0, t];
+}, z = (i, t, e) => {
+  let r = t - i;
+  return r > 180 ? r -= 360 : r < -180 && (r += 360), (i + r * e + 360) % 360;
+}, x = (i) => Math.round(i * 1e3) / 1e3, B = (i, t) => [
+  i[0][0] * t[0] + i[0][1] * t[1] + i[0][2] * t[2],
+  i[1][0] * t[0] + i[1][1] * t[1] + i[1][2] * t[2],
+  i[2][0] * t[0] + i[2][1] * t[1] + i[2][2] * t[2]
+], k = (i) => i === void 0 ? 1 : (typeof i == "string" && i.indexOf("%") > 0 && (i = Number(i.split("%")[0]) / 100), i = Number(Number(i).toFixed(3)), isNaN(i) ? 1 : y(1, i)), V = {
   aliceblue: "#F0F8FF",
   antiquewhite: "#FAEBD7",
   aqua: "#00FFFF",
@@ -375,48 +396,48 @@ const G = U`
 };
 class h {
   constructor(t, e, r, s) {
-    return h.isBaseConstructor(t) ? (this.r = m(t.r), this.g = m(t.g), this.b = m(t.b), t.a !== void 0 && (this.a = y(t.a)), this) : h.parse(t, e, r, s);
+    return h.isBaseConstructor(t) ? (this.r = b(t.r), this.g = b(t.g), this.b = b(t.b), t.a !== void 0 && (this.a = k(t.a)), this) : h.parse(t, e, r, s);
   }
   static parse(t, e, r, s) {
     if (h.isBaseConstructor(t))
       return new h(t);
     if (e !== void 0 && r !== void 0) {
-      let i = m(t);
-      return e = m(e), r = m(r), s !== void 0 && (s = y(s)), new h({ r: i, g: e, b: r, a: s });
+      let n = b(t);
+      return e = b(e), r = b(r), s !== void 0 && (s = k(s)), new h({ r: n, g: e, b: r, a: s });
     }
     if (Array.isArray(t))
       return h.fromArray(t);
     if (typeof t == "string") {
-      let i;
-      if (e !== void 0 && Number(e) <= 1 && Number(e) >= 0 && (i = Number(e)), t.startsWith("#"))
-        return h.fromHex(t, i);
-      if (I[t.toLowerCase()])
-        return h.fromNamed(t, i);
+      let n;
+      if (e !== void 0 && Number(e) <= 1 && Number(e) >= 0 && (n = Number(e)), t.startsWith("#"))
+        return h.fromHex(t, n);
+      if (V[t.toLowerCase()])
+        return h.fromNamed(t, n);
       if (t.startsWith("rgb"))
         return h.fromRgbString(t);
       if (t === "transparent") {
-        let n, l, o, c;
-        return n = l = o = c = 0, new h({ r: n, g: l, b: o, a: c });
+        let a, o, l, c;
+        return a = o = l = c = 0, new h({ r: a, g: o, b: l, a: c });
       } else
         return null;
     } else if (typeof t == "object")
-      return t.a !== void 0 && (this.a = y(t.a)), t.h !== void 0 ? t.l !== void 0 && t.c !== void 0 ? h.fromOklch(t) : t.v !== void 0 ? h.fromHsv(t) : t.l !== void 0 ? h.fromHsl(t) : t.w !== void 0 ? h.fromHwb(t) : null : t.c !== void 0 ? h.fromCMYK(t) : this;
+      return t.a !== void 0 && (this.a = k(t.a)), t.h !== void 0 ? t.l !== void 0 && t.c !== void 0 ? h.fromOklch(t) : t.v !== void 0 ? h.fromHsv(t) : t.l !== void 0 ? h.fromHsl(t) : t.w !== void 0 ? h.fromHwb(t) : null : t.c !== void 0 ? h.fromCMYK(t) : this;
     return h.fromArray([0, 0, 0]);
   }
   static isBaseConstructor(t) {
     return typeof t == "object" && t.r !== void 0 && t.g !== void 0 && t.b !== void 0;
   }
   static fromNamed(t, e) {
-    return h.fromHex(I[t.toLowerCase()], e);
+    return h.fromHex(V[t.toLowerCase()], e);
   }
   static fromArray(t) {
     t = t.filter((r) => r !== "" && isFinite(r));
     const e = {
-      r: m(t[0]),
-      g: m(t[1]),
-      b: m(t[2])
+      r: b(t[0]),
+      g: b(t[1]),
+      b: b(t[2])
     };
-    return t[3] !== void 0 && (e.a = y(t[3])), new h(e);
+    return t[3] !== void 0 && (e.a = k(t[3])), new h(e);
   }
   static fromHex(t, e) {
     t = t.replace("#", ""), (t.length === 3 || t.length === 4) && (t = t.split("").map((s) => s + s).join(""));
@@ -431,58 +452,58 @@ class h {
   }
   static fromHsv({ h: t, s: e, v: r }) {
     e = e / 100, r = r / 100;
-    const s = Math.floor(t / 60 % 6), i = t / 60 - s, n = r * (1 - e), l = r * (1 - i * e), o = r * (1 - (1 - i) * e), u = [
-      [r, o, n],
-      [l, r, n],
-      [n, r, o],
-      [n, l, r],
-      [o, n, r],
-      [r, n, l]
-    ][s].map((d) => Math.round(d * 256));
-    return new h({ r: m(u[0]), g: m(u[1]), b: m(u[2]) });
+    const s = Math.floor(t / 60 % 6), n = t / 60 - s, a = r * (1 - e), o = r * (1 - n * e), l = r * (1 - (1 - n) * e), d = [
+      [r, l, a],
+      [o, r, a],
+      [a, r, l],
+      [a, o, r],
+      [l, a, r],
+      [r, a, o]
+    ][s].map((u) => Math.round(u * 256));
+    return new h({ r: b(d[0]), g: b(d[1]), b: b(d[2]) });
   }
   static fromHsl({ h: t, s: e, l: r }) {
     e /= 100, r /= 100;
-    const s = (1 - Math.abs(2 * r - 1)) * e, i = s * (1 - Math.abs(t / 60 % 2 - 1)), n = r - s / 2;
-    let l = 0, o = 0, c = 0;
-    return 0 <= t && t < 60 ? (l = s, o = i, c = 0) : 60 <= t && t < 120 ? (l = i, o = s, c = 0) : 120 <= t && t < 180 ? (l = 0, o = s, c = i) : 180 <= t && t < 240 ? (l = 0, o = i, c = s) : 240 <= t && t < 300 ? (l = i, o = 0, c = s) : 300 <= t && t < 360 && (l = s, o = 0, c = i), new h({
-      r: f(n + l),
-      g: f(n + o),
-      b: f(n + c)
+    const s = (1 - Math.abs(2 * r - 1)) * e, n = s * (1 - Math.abs(t / 60 % 2 - 1)), a = r - s / 2;
+    let o = 0, l = 0, c = 0;
+    return 0 <= t && t < 60 ? (o = s, l = n, c = 0) : 60 <= t && t < 120 ? (o = n, l = s, c = 0) : 120 <= t && t < 180 ? (o = 0, l = s, c = n) : 180 <= t && t < 240 ? (o = 0, l = n, c = s) : 240 <= t && t < 300 ? (o = n, l = 0, c = s) : 300 <= t && t < 360 && (o = s, l = 0, c = n), new h({
+      r: f(a + o),
+      g: f(a + l),
+      b: f(a + c)
     });
   }
-  static fromCMYK({ c: t, m: e, y: r, k: s, a: i }) {
+  static fromCMYK({ c: t, m: e, y: r, k: s, a: n }) {
     s = Number(s) / 100;
-    const n = (l) => f(
-      1 - Math.min(1, Number(l) / 100 * (1 - s) + s)
+    const a = (o) => f(
+      1 - Math.min(1, Number(o) / 100 * (1 - s) + s)
     );
-    return new h({ r: n(t), g: n(e), b: n(r), a: i });
+    return new h({ r: a(t), g: a(e), b: a(r), a: n });
   }
   static fromHwb({ h: t, w: e, b: r, a: s }) {
     e = Number(e) / 100, r = Number(r) / 100;
-    let i;
+    let n;
     if (e + r >= 1) {
-      const n = e / (e + r);
-      i = [n, n, n];
+      const a = e / (e + r);
+      n = [a, a, a];
     } else {
-      const n = Y(Number(t)), l = 1 - e - r;
-      i = n.map((o) => o * l + e);
+      const a = _(Number(t)), o = 1 - e - r;
+      n = a.map((l) => l * o + e);
     }
     return new h({
-      r: f(i[0]),
-      g: f(i[1]),
-      b: f(i[2]),
+      r: f(n[0]),
+      g: f(n[1]),
+      b: f(n[2]),
       a: s
     });
   }
   static fromOklch({ l: t, c: e, h: r, a: s }) {
-    t = k(1, Number(t)), e = Math.max(0, Number(e)), r = Number(r) % 360;
-    const i = r * Math.PI / 180, n = e * Math.cos(i), l = e * Math.sin(i), o = t + 0.3963377774 * n + 0.2158037573 * l, c = t - 0.1055613458 * n - 0.0638541728 * l, u = t - 0.0894841775 * n - 1.291485548 * l, d = [o ** 3, c ** 3, u ** 3], g = N([
+    t = y(1, Number(t)), e = Math.max(0, Number(e)), r = Number(r) % 360;
+    const n = r * Math.PI / 180, a = e * Math.cos(n), o = e * Math.sin(n), l = t + 0.3963377774 * a + 0.2158037573 * o, c = t - 0.1055613458 * a - 0.0638541728 * o, d = t - 0.0894841775 * a - 1.291485548 * o, u = [l ** 3, c ** 3, d ** 3], g = B([
       [4.0767416621, -3.3077115913, 0.2309699292],
       [-1.2684380046, 2.6097574011, -0.3413193965],
       [-0.0041960863, -0.7034186147, 1.707614701]
-    ], d).map((w) => m(255 * K(Math.max(0, w))));
-    return new h({ r: g[0], g: g[1], b: g[2], a: y(s) });
+    ], u).map((E) => b(255 * Q(Math.max(0, E))));
+    return new h({ r: g[0], g: g[1], b: g[2], a: k(s) });
   }
   /** Getters **/
   get alpha() {
@@ -518,15 +539,15 @@ class h {
     return t[3] = f(t[3]), `#${t.map((e) => e.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
   }
   get hsv() {
-    const t = p(this.r), e = p(this.g), r = p(this.b), s = Math.min(t, e, r), i = Math.max(t, e, r);
-    let n;
-    const l = i, o = i - s;
-    o === 0 ? n = 0 : i === t ? n = 60 * ((e - r) / o) % 360 : i === e ? n = 60 * ((r - t) / o) + 120 : i === r ? n = 60 * ((t - e) / o) + 240 : n = 0, n < 0 && (n += 360);
-    const c = i === 0 ? 0 : 1 - s / i;
+    const t = p(this.r), e = p(this.g), r = p(this.b), s = Math.min(t, e, r), n = Math.max(t, e, r);
+    let a;
+    const o = n, l = n - s;
+    l === 0 ? a = 0 : n === t ? a = 60 * ((e - r) / l) % 360 : n === e ? a = 60 * ((r - t) / l) + 120 : n === r ? a = 60 * ((t - e) / l) + 240 : a = 0, a < 0 && (a += 360);
+    const c = n === 0 ? 0 : 1 - s / n;
     return {
-      h: Math.round(n),
+      h: Math.round(a),
       s: Math.round(c * 100),
-      v: Math.round(l * 100),
+      v: Math.round(o * 100),
       a: this.alpha
     };
   }
@@ -537,39 +558,39 @@ class h {
     return this.hsv;
   }
   get hsl() {
-    const t = p(this.r), e = p(this.g), r = p(this.b), s = Math.max(t, e, r), i = Math.min(t, e, r);
-    let n, l;
-    const o = (s + i) / 2;
-    if (s === i)
-      n = l = 0;
+    const t = p(this.r), e = p(this.g), r = p(this.b), s = Math.max(t, e, r), n = Math.min(t, e, r);
+    let a, o;
+    const l = (s + n) / 2;
+    if (s === n)
+      a = o = 0;
     else {
-      const c = s - i;
-      switch (l = o > 0.5 ? c / (2 - s - i) : c / (s + i), s) {
+      const c = s - n;
+      switch (o = l > 0.5 ? c / (2 - s - n) : c / (s + n), s) {
         case t:
-          n = (e - r) / c + (e < r ? 6 : 0);
+          a = (e - r) / c + (e < r ? 6 : 0);
           break;
         case e:
-          n = (r - t) / c + 2;
+          a = (r - t) / c + 2;
           break;
         case r:
-          n = (t - e) / c + 4;
+          a = (t - e) / c + 4;
           break;
       }
-      n /= 6;
+      a /= 6;
     }
     return {
-      h: Math.round(n * 360),
-      s: Math.round(l * 100),
-      l: Math.round(o * 100),
+      h: Math.round(a * 360),
+      s: Math.round(o * 100),
+      l: Math.round(l * 100),
       a: this.alpha
     };
   }
   get cmyk() {
     let t, e, r, s;
-    const i = parseFloat(this.r) / 255, n = parseFloat(this.g) / 255, l = parseFloat(this.b) / 255;
-    s = 1 - Math.max(i, n, l), s === 1 ? t = e = r = 0 : (t = (1 - i - s) / (1 - s), e = (1 - n - s) / (1 - s), r = (1 - l - s) / (1 - s)), t = Math.round(100 * t), e = Math.round(100 * e), r = Math.round(100 * r), s = Math.round(100 * s);
-    const o = { c: t, m: e, y: r, k: s };
-    return this.a !== void 0 && (o.a = this.alpha), o;
+    const n = parseFloat(this.r) / 255, a = parseFloat(this.g) / 255, o = parseFloat(this.b) / 255;
+    s = 1 - Math.max(n, a, o), s === 1 ? t = e = r = 0 : (t = (1 - n - s) / (1 - s), e = (1 - a - s) / (1 - s), r = (1 - o - s) / (1 - s)), t = Math.round(100 * t), e = Math.round(100 * e), r = Math.round(100 * r), s = Math.round(100 * s);
+    const l = { c: t, m: e, y: r, k: s };
+    return this.a !== void 0 && (l.a = this.alpha), l;
   }
   get cmyka() {
     return this.cmyk;
@@ -578,29 +599,29 @@ class h {
     return this.hwb;
   }
   get hwb() {
-    const t = p(this.r), e = p(this.g), r = p(this.b), s = Math.max(t, e, r), i = Math.min(t, e, r), n = Math.round(i * 100), l = Math.round((1 - s) * 100);
-    return { h: this.hsl.h, w: n, b: l, a: this.alpha };
+    const t = p(this.r), e = p(this.g), r = p(this.b), s = Math.max(t, e, r), n = Math.min(t, e, r), a = Math.round(n * 100), o = Math.round((1 - s) * 100);
+    return { h: this.hsl.h, w: a, b: o, a: this.alpha };
   }
   get oklch() {
-    const { r: t, g: e, b: r, a: s } = this, n = [t / 255, e / 255, r / 255].map(W), o = N([
+    const { r: t, g: e, b: r, a: s } = this, a = [t / 255, e / 255, r / 255].map(J), l = B([
       [0.4122214708, 0.5363325363, 0.0514459929],
       [0.2119034982, 0.6806995451, 0.1073969566],
       [0.0883024619, 0.2817188376, 0.6299787005]
-    ], n).map(Math.cbrt), [c, u, d] = N([
+    ], a).map(Math.cbrt), [c, d, u] = B([
       [0.2104542553, 0.793617785, -0.0040720468],
       [1.9779984951, -2.428592205, 0.4505937099],
       [0.0259040371, 0.7827717662, -0.808675766]
-    ], o), b = Math.sqrt(u ** 2 + d ** 2);
-    let g = Math.atan2(d, u) * 180 / Math.PI;
-    return g < 0 && (g += 360), { l: c, c: b, h: g, a: s };
+    ], l), m = Math.sqrt(d ** 2 + u ** 2);
+    let g = Math.atan2(u, d) * 180 / Math.PI;
+    return g < 0 && (g += 360), { l: c, c: m, h: g, a: s };
   }
   get oklchString() {
     const { l: t, c: e, h: r } = this.oklch;
-    return `oklch(${A(t)} ${A(e)} ${A(r)})`;
+    return `oklch(${x(t)} ${x(e)} ${x(r)})`;
   }
   get oklchaString() {
     const { l: t, c: e, h: r, a: s } = this.oklch;
-    return `oklch(${A(t)} ${A(e)} ${A(r)} / ${s})`;
+    return `oklch(${x(t)} ${x(e)} ${x(r)} / ${s})`;
   }
   get hslString() {
     const t = this.hsl;
@@ -637,8 +658,8 @@ class h {
   toString(t = "rgb", e = {}) {
     const r = !!e.modern;
     if (t === "hwb" || t === "hwba") {
-      const { h: s, w: i, b: n } = this.hwb, l = this.alpha, o = this.a !== void 0;
-      return r ? o || t === "hwba" ? `hwb(${s} ${i}% ${n}% / ${l})` : `hwb(${s} ${i}% ${n}%)` : o || t === "hwba" ? `hwb(${s}, ${i}%, ${n}%, ${l})` : `hwb(${s}, ${i}%, ${n}%)`;
+      const { h: s, w: n, b: a } = this.hwb, o = this.alpha, l = this.a !== void 0;
+      return r ? l || t === "hwba" ? `hwb(${s} ${n}% ${a}% / ${o})` : `hwb(${s} ${n}% ${a}%)` : l || t === "hwba" ? `hwb(${s}, ${n}%, ${a}%, ${o})` : `hwb(${s}, ${n}%, ${a}%)`;
     }
     if (r && (t === "rgb" || t === void 0))
       return this.a === void 0 ? `rgb(${this.r} ${this.g} ${this.b})` : `rgb(${this.r} ${this.g} ${this.b} / ${this.alpha})`;
@@ -673,43 +694,43 @@ class h {
   }
   mix(t, e = 0.5, r = "rgb") {
     if (r === "oklch") {
-      const l = this.oklch, o = h.parse(t).oklch, c = y(e);
+      const o = this.oklch, l = h.parse(t).oklch, c = k(e);
       return h.fromOklch({
-        l: l.l + (o.l - l.l) * c,
-        c: l.c + (o.c - l.c) * c,
-        h: L(l.h, o.h, c),
+        l: o.l + (l.l - o.l) * c,
+        c: o.c + (l.c - o.c) * c,
+        h: z(o.h, l.h, c),
         a: this.alpha + (h.parse(t).alpha - this.alpha) * c
       });
     }
     if (r === "hsl") {
-      const l = this.hsl, o = h.parse(t).hsl, c = y(e);
+      const o = this.hsl, l = h.parse(t).hsl, c = k(e);
       return h.fromHsl({
-        h: L(l.h, o.h, c),
-        s: l.s + (o.s - l.s) * c,
-        l: l.l + (o.l - l.l) * c,
+        h: z(o.h, l.h, c),
+        s: o.s + (l.s - o.s) * c,
+        l: o.l + (l.l - o.l) * c,
         a: this.alpha + (h.parse(t).alpha - this.alpha) * c
       });
     }
     const s = this.rgba;
     s[3] = f(s[3]);
-    const i = h.parse(t).rgba;
-    i[3] = f(i[3]), e = y(e);
-    const n = s.map((l, o) => {
-      const c = i[o], u = c < l, d = u ? l - c : c - l, b = Math.round(d * e);
-      return u ? l - b : b + l;
+    const n = h.parse(t).rgba;
+    n[3] = f(n[3]), e = k(e);
+    const a = s.map((o, l) => {
+      const c = n[l], d = c < o, u = d ? o - c : c - o, m = Math.round(u * e);
+      return d ? o - m : m + o;
     });
-    return n[3] = p(n[3]), h.fromArray(n);
+    return a[3] = p(a[3]), h.fromArray(a);
   }
   adjustSatLum(t, e, r) {
     const s = this.hsl;
-    let i = s[t], n = (r ? i : 100 - i) * e;
-    return s[t] = k(100, r ? i - n : i + n), s.a = this.a, h.parse(s);
+    let n = s[t], a = (r ? n : 100 - n) * e;
+    return s[t] = y(100, r ? n - a : n + a), s.a = this.a, h.parse(s);
   }
   lighten(t, e = "hsl") {
     if (e === "oklch") {
       const r = this.oklch;
       return h.fromOklch({
-        l: k(1, r.l + (1 - r.l) * t),
+        l: y(1, r.l + (1 - r.l) * t),
         c: r.c,
         h: r.h,
         a: this.alpha
@@ -721,7 +742,7 @@ class h {
     if (e === "oklch") {
       const r = this.oklch;
       return h.fromOklch({
-        l: k(1, r.l - r.l * t),
+        l: y(1, r.l - r.l * t),
         c: r.c,
         h: r.h,
         a: this.alpha
@@ -731,23 +752,23 @@ class h {
   }
   saturate(t, e = !1, r = "hsl") {
     if (r === "oklch") {
-      const s = this.oklch, i = e ? s.c * (1 - Math.abs(t)) : s.c * (1 + t);
-      return h.fromOklch({ l: s.l, c: Math.max(0, i), h: s.h, a: this.alpha });
+      const s = this.oklch, n = e ? s.c * (1 - Math.abs(t)) : s.c * (1 + t);
+      return h.fromOklch({ l: s.l, c: Math.max(0, n), h: s.h, a: this.alpha });
     }
     return t === 0 ? this : (t < 0 && (e = !0, t = -t), this.adjustSatLum("s", t, e));
   }
   desaturate(t, e = "hsl") {
     if (e === "oklch") {
-      const i = this.oklch;
+      const n = this.oklch;
       return h.fromOklch({
-        l: i.l,
-        c: Math.max(0, i.c * (1 - t)),
-        h: i.h,
+        l: n.l,
+        c: Math.max(0, n.c * (1 - t)),
+        h: n.h,
         a: this.alpha
       });
     }
     const { h: r, l: s } = this.hsl;
-    return t >= 1 ? h.fromHsl({ h: r, l: s, s: 0 }) : h.fromHsl({ h: r, l: s, s: k(100, s * (1 - t)) });
+    return t >= 1 ? h.fromHsl({ h: r, l: s, s: 0 }) : h.fromHsl({ h: r, l: s, s: y(100, s * (1 - t)) });
   }
   grayscale() {
     return this.desaturate(1);
@@ -761,9 +782,9 @@ class h {
   }
   fadeIn(t, e) {
     let r = this.alpha;
-    const { r: s, g: i, b: n } = this;
-    let l = (1 - r) * t;
-    return r = e ? r - l : r + l, h.parse({ r: s, g: i, b: n, a: r });
+    const { r: s, g: n, b: a } = this;
+    let o = (1 - r) * t;
+    return r = e ? r - o : r + o, h.parse({ r: s, g: n, b: a, a: r });
   }
   fadeOut(t) {
     return this.fadeIn(t, !0);
@@ -792,7 +813,7 @@ class h {
   }
   toOklchLightness(t) {
     const e = this.oklch;
-    return e.l = k(1, Number(t)), h.fromOklch(e);
+    return e.l = y(1, Number(t)), h.fromOklch(e);
   }
   toChroma(t) {
     const e = this.oklch;
@@ -801,21 +822,21 @@ class h {
   getShades(t = 10, e = "hsl", r = 0.95, s = 0.05) {
     if (t < 2)
       return [this];
-    const i = [], n = (r - s) / (t - 1);
+    const n = [], a = (r - s) / (t - 1);
     if (e === "hsl") {
-      const { h: l, s: o } = this.hsl;
+      const { h: o, s: l } = this.hsl;
       for (let c = 0; c < t; c++) {
-        const u = r * 100 - c * n * 100;
-        i.push(h.fromHsl({ h: l, s: o, l: u }));
+        const d = r * 100 - c * a * 100;
+        n.push(h.fromHsl({ h: o, s: l, l: d }));
       }
     } else {
-      const { h: l, c: o, a: c } = this.oklch;
-      for (let u = 0; u < t; u++) {
-        const d = r - u * n;
-        i.push(h.fromOklch({ l: d, c: o, h: l, a: c }));
+      const { h: o, c: l, a: c } = this.oklch;
+      for (let d = 0; d < t; d++) {
+        const u = r - d * a;
+        n.push(h.fromOklch({ l: u, c: l, h: o, a: c }));
       }
     }
-    return i;
+    return n;
   }
   /** WCAG 2.1 accessibility helpers **/
   get relativeLuminance() {
@@ -826,8 +847,8 @@ class h {
     return 0.2126 * t(this.r) + 0.7152 * t(this.g) + 0.0722 * t(this.b);
   }
   contrast(t) {
-    const e = this.relativeLuminance, r = h.parse(t).relativeLuminance, [s, i] = e >= r ? [e, r] : [r, e];
-    return (s + 0.05) / (i + 0.05);
+    const e = this.relativeLuminance, r = h.parse(t).relativeLuminance, [s, n] = e >= r ? [e, r] : [r, e];
+    return (s + 0.05) / (n + 0.05);
   }
   isReadable(t, { level: e = "AA", size: r = "normal" } = {}) {
     const s = this.contrast(t);
@@ -855,9 +876,9 @@ class h {
   static nearestNamed(t) {
     const e = t instanceof h ? t : h.parse(t);
     let r = null, s = 1 / 0;
-    for (const [i, n] of Object.entries(I)) {
-      const l = h.fromHex(n), o = (l.r - e.r) ** 2 + (l.g - e.g) ** 2 + (l.b - e.b) ** 2;
-      o < s && (s = o, r = i);
+    for (const [n, a] of Object.entries(V)) {
+      const o = h.fromHex(a), l = (o.r - e.r) ** 2 + (o.g - e.g) ** 2 + (o.b - e.b) ** 2;
+      l < s && (s = l, r = n);
     }
     return r;
   }
@@ -865,39 +886,39 @@ class h {
     return h.nearestNamed(this);
   }
 }
-const C = (a) => {
+const C = (i) => {
   try {
-    return a != null && a.constructor && a.constructor.name.toLowerCase();
+    return i != null && i.constructor && i.constructor.name.toLowerCase();
   } catch {
-    return console.warn({ noonemadeyou: a }), "undefinable";
+    return console.warn({ noonemadeyou: i }), "undefinable";
   }
-}, F = (a, t) => (
+}, F = (i, t) => (
   // brace yourself for the punchline
-  t === null ? a === "null" || a === "nullOrUndef" : t === void 0 ? a === "undefined" || a === "nullOrUndef" : typeof t === a && C(t) === a
-), z = ["boolean", "number", "string", "array", "object", "date", "function", "null", "undefined", "nullOrUndef"], H = {
-  boolean: (a) => F("boolean", a),
-  bool: (a) => F("boolean", a),
-  number: (a) => F("number", a),
-  string: (a) => F("string", a),
-  array: (a) => Array.isArray(a),
-  object: (a) => F("object", a),
-  date: (a) => C(a) === "date" && typeof a == "object",
-  function: (a) => F("function", a),
-  null: (a) => F("null", a),
-  undefined: (a) => F("undefined", a),
-  nullOrUndef: (a) => F("nullOrUndef", a),
-  primitive: (a) => z.slice(0, 3).includes(typeof a),
-  custom: (a) => !X(a),
-  snum: (a) => a != null && a !== "" && !isNaN(Number(a))
-}, X = (a) => z.find((t) => H[t](a));
-class O {
+  t === null ? i === "null" || i === "nullOrUndef" : t === void 0 ? i === "undefined" || i === "nullOrUndef" : typeof t === i && C(t) === i
+), U = ["boolean", "number", "string", "array", "object", "date", "function", "null", "undefined", "nullOrUndef"], I = {
+  boolean: (i) => F("boolean", i),
+  bool: (i) => F("boolean", i),
+  number: (i) => F("number", i),
+  string: (i) => F("string", i),
+  array: (i) => Array.isArray(i),
+  object: (i) => F("object", i),
+  date: (i) => C(i) === "date" && typeof i == "object",
+  function: (i) => F("function", i),
+  null: (i) => F("null", i),
+  undefined: (i) => F("undefined", i),
+  nullOrUndef: (i) => F("nullOrUndef", i),
+  primitive: (i) => U.slice(0, 3).includes(typeof i),
+  custom: (i) => !tt(i),
+  snum: (i) => i != null && i !== "" && !isNaN(Number(i))
+}, tt = (i) => U.find((t) => I[t](i));
+class j {
   constructor(t = null, e = null) {
     this.min = t, this.max = e;
   }
   static create(t, e = null, r = null, s) {
     e = e ?? Math.min(...t), r = r ?? Math.max(...t);
-    let i = new O(e, r);
-    return i.val = s, i;
+    let n = new j(e, r);
+    return n.val = s, n;
   }
   get spread() {
     return this.max - this.min;
@@ -921,34 +942,34 @@ class O {
     this._val = t;
   }
 }
-const Z = (a, t) => {
+const et = (i, t) => {
   let e = !1;
-  return a.split(",").length < 2 ? (t("scale", "invalid scaleValues attribute string"), null) : a.split(",").map((r, s) => (r = r.trim(), s || (e = r.endsWith("%")), r.endsWith("%") ? (s && !e && t("scale", "Error: mixture of percent and number values found in scaleValues"), r = Number(r.replace("%", "")) / 100, (r < 0 || r > 100) && t("scale", "Percentage scale values must begin with 0% and end with 100%")) : (s && e && t("scale", "Error: mixture of percent and number values found in scaleValues"), r = Number(r)), isNaN(r) && t("scale", "Error parsing scale values. Enter comma-separated scale from low to high. Append with % for a percent scale"), r));
+  return i.split(",").length < 2 ? (t("scale", "invalid scaleValues attribute string"), null) : i.split(",").map((r, s) => (r = r.trim(), s || (e = r.endsWith("%")), r.endsWith("%") ? (s && !e && t("scale", "Error: mixture of percent and number values found in scaleValues"), r = Number(r.replace("%", "")) / 100, (r < 0 || r > 100) && t("scale", "Percentage scale values must begin with 0% and end with 100%")) : (s && e && t("scale", "Error: mixture of percent and number values found in scaleValues"), r = Number(r)), isNaN(r) && t("scale", "Error parsing scale values. Enter comma-separated scale from low to high. Append with % for a percent scale"), r));
 };
-class j {
+class R {
   constructor(t, { fluid: e, reversed: r, dataItem: s } = {}) {
     this.fluid = e, this.reversed = r, this.dataItem = s, this.initInputs(t);
   }
   static fromScaleAttributes(t, e) {
-    let { values: r, colors: s, min: i, max: n, fluid: l } = t, o = !0, c = (d, b) => {
-      o = !1, e(d, b);
+    let { values: r, colors: s, min: n, max: a, fluid: o } = t, l = !0, c = (u, m) => {
+      l = !1, e(u, m);
     };
-    if (r = Array.isArray(r) ? r : Z(r, c), !o)
+    if (r = Array.isArray(r) ? r : et(r, c), !l)
       return null;
-    const u = O.create(r, i, n);
-    if (s = Array.isArray(s) ? s.map((d) => h.parse(d)) : s.split(",").map((d) => h.parse(d.trim())), s.length === r.length - 1) {
-      let d = s.map((b, g) => ({
-        color: b,
-        pos: u.pctAtVal(r[g])
+    const d = j.create(r, n, a);
+    if (s = Array.isArray(s) ? s.map((u) => h.parse(u)) : s.split(",").map((u) => h.parse(u.trim())), s.length === r.length - 1) {
+      let u = s.map((m, g) => ({
+        color: m,
+        pos: d.pctAtVal(r[g])
       }));
-      return new j(d, { fluid: l, dataItem: u });
+      return new R(u, { fluid: o, dataItem: d });
     } else
       c("scale", "colors.length should be scaleValues.length - 1.");
   }
   initInputs(t) {
     let e = Array.isArray(t[0]) ? [...t].map((r) => ({ pos: Number(r[0]), color: h.parse(r[1]), lbl: r[2] })) : [...t];
     try {
-      e = J(e, "pos"), this.reversed && (e = e.reverse()), this.inputs = e.map((r, s) => (r.index = s, r));
+      e = rt(e, "pos"), this.reversed && (e = e.reverse()), this.inputs = e.map((r, s) => (r.index = s, r));
     } catch (r) {
       console.warn({ inputsSort: r, inputs: e });
     }
@@ -965,14 +986,14 @@ class j {
   }
   get posFromVal() {
     return (t) => {
-      if (H.nullOrUndef(t))
+      if (I.nullOrUndef(t))
         return this.dataItem.pct;
       let { min: e, max: r } = this.dataItem, s = (t - e) / (r - e);
       return Math.max(0, Math.min(s, 1));
     };
   }
   getColor(t, e) {
-    var b;
+    var m;
     if (e && (t = this.posFromVal(t)), isNaN(t))
       return "#ccc";
     let r = this.stops.findIndex((g) => g.pos >= t);
@@ -982,9 +1003,9 @@ class j {
       return this.colors[this.colors.length - 1];
     let s = Math.max(0, r - 1);
     if (!this.fluid)
-      return (b = this.stops[s]) == null ? void 0 : b.color;
-    let { stops: i, positions: n } = this, l = i[r].color, o = i[s].color, c = i[r].pos, u = i[s].pos, d = (t - c) / (u - c);
-    return isNaN(d) && console.warn({ p1: c, p2: u, pos: t, positions: n, i1: r, i2: s }), h.parse(l).mix(o, d);
+      return (m = this.stops[s]) == null ? void 0 : m.color;
+    let { stops: n, positions: a } = this, o = n[r].color, l = n[s].color, c = n[r].pos, d = n[s].pos, u = (t - c) / (d - c);
+    return isNaN(u) && console.warn({ p1: c, p2: d, pos: t, positions: a, i1: r, i2: s }), h.parse(o).mix(l, u);
   }
   get valFromPos() {
     return (t) => {
@@ -994,17 +1015,17 @@ class j {
   }
   get ranges() {
     let t = [...this.positions], e = [...this.inputs];
-    return t.map((s, i) => {
-      let n = s, l = t[i + 1] ?? 1, o = e[i].color;
+    return t.map((s, n) => {
+      let a = s, o = t[n + 1] ?? 1, l = e[n].color;
       return {
-        posFrom: 1 - l,
-        posTo: 1 - n,
-        color: o,
-        lbl: e[i].lbl,
-        from: l,
-        to: n,
-        limit: t[i - 1] ?? 0,
-        size: l - n
+        posFrom: 1 - o,
+        posTo: 1 - a,
+        color: l,
+        lbl: e[n].lbl,
+        from: o,
+        to: a,
+        limit: t[n - 1] ?? 0,
+        size: o - a
       };
     });
   }
@@ -1022,53 +1043,135 @@ class j {
     if (t = [...t, { pos: 1, color: t[t.length - 1].color }], e) {
       t.length - 1;
       const r = (s) => {
-        var o;
-        let i = t[s].pos;
-        if (i === 1)
-          return i;
-        let l = (((o = t[s + 1]) == null ? void 0 : o.pos) ?? 1) - i;
-        return i + l / 2;
+        var l;
+        let n = t[s].pos;
+        if (n === 1)
+          return n;
+        let o = (((l = t[s + 1]) == null ? void 0 : l.pos) ?? 1) - n;
+        return n + o / 2;
       };
-      return this.inputs.map((s, i) => ({
+      return this.inputs.map((s, n) => ({
         color: s.color,
-        pos: r(i)
+        pos: r(n)
       }));
     }
-    return this.inputs.flatMap(({ color: r, pos: s }, i) => {
-      var n;
+    return this.inputs.flatMap(({ color: r, pos: s }, n) => {
+      var a;
       return [
         { color: r, pos: s },
-        { color: r, pos: ((n = this.inputs[i + 1]) == null ? void 0 : n.pos) ?? 1 }
+        { color: r, pos: ((a = this.inputs[n + 1]) == null ? void 0 : a.pos) ?? 1 }
       ];
     });
   }
   get scaledStops() {
     return (t, e, r = 1, s = 0) => {
-      let i = this.dataItem.min - t, n = e - this.dataItem.max, l = this.spread + n + i, o = this.stops.map((g) => this.valFromPos(g.pos));
-      o[0] = t, this.fluid && o.push(this.dataItem.max);
-      let c = o.map((g) => g - t), u = [...this.stops];
+      let n = this.dataItem.min - t, a = e - this.dataItem.max, o = this.spread + a + n, l = this.stops.map((g) => this.valFromPos(g.pos));
+      l[0] = t, this.fluid && l.push(this.dataItem.max);
+      let c = l.map((g) => g - t), d = [...this.stops];
       if (this.fluid) {
-        let g = { color: u[u.length - 1].color, pos: 1 };
-        u.push(g);
+        let g = { color: d[d.length - 1].color, pos: 1 };
+        d.push(g);
       }
-      let d = c.map((g) => s + g / l * r);
-      return u.map((g, w) => `${g.color} ${(d[w] * 100).toFixed(1)}%`);
+      let u = c.map((g) => s + g / o * r);
+      return d.map((g, E) => `${g.color} ${(u[E] * 100).toFixed(1)}%`);
     };
   }
   get stopCss() {
     return this.stops.map(({ color: t, pos: e }) => `${t} ${(e * 100).toFixed(1)}%`).join(", ");
   }
 }
-const J = (a, t) => a.sort((e, r) => {
-  let s = t === void 0 ? e : e[t], i = t === void 0 ? r : r[t];
-  if (!isNaN(s) && !isNaN(i))
-    return s - i;
-  if (typeof s == "string" && typeof i == "string")
-    return s < i ? -1 : s > i ? 1 : 0;
-}), S = (a) => `${a}px`;
-class E extends R {
+const rt = (i, t) => i.sort((e, r) => {
+  let s = t === void 0 ? e : e[t], n = t === void 0 ? r : r[t];
+  if (!isNaN(s) && !isNaN(n))
+    return s - n;
+  if (typeof s == "string" && typeof n == "string")
+    return s < n ? -1 : s > n ? 1 : 0;
+}), v = (i) => `${i}px`, st = (i, t) => (t && (i = i > 0 ? 0 - i : Math.abs(i)), `${t ? "scale(-1, 1)" : ""} translateX(-100%) translateY(-50%) rotate(${i}deg)`), it = (i) => {
+  const { width: t } = i.dimensions, e = {
+    height: v(t),
+    width: v(t),
+    padding: v((t / 40).toFixed(1))
+  };
+  return i.setDynamicOuterColor && i.hasValue && (e["--outer-color"] = i.valueColor), e;
+}, L = (i, t, e) => ({
+  flip: !t || e && t === i.ticks.length - 1,
+  tick: !0,
+  maj: e,
+  minor: !e
+}), P = (i, t, e) => ({
+  fontSize: i.tickSize,
+  transform: st(t.d, !(e === 0 || e === i.ticks.length - 1))
+}), nt = (i) => {
+  const { valueColor: t, plain: e } = i;
+  return {
+    boxShadow: e ? "none" : `inset 0 -4px 8px ${t}`,
+    outline: e ? `2px solid ${t}` : "none",
+    paddingBottom: v(3),
+    borderRadius: e ? ".41em" : ".5em",
+    fontSize: i.tickSize
+  };
+}, at = (i) => ({ background: `conic-gradient(from 181deg, rgba(1,1,1,0) 12%, ${i.thresholds.scaledStops(i.min, i.max, 0.75, 0.125).join(", ")}, rgba(1,1,1,0) 88%)` }), ot = (i) => {
+  if (!i.hasValue)
+    return Y;
+  const t = { hand: !0, needle: i.effectiveHand === "needle" }, e = { transform: `rotate(${i.val2Deg(i.numericValue)}deg)` };
+  return S`<div class=${$(t)} style=${w(e)}></div>`;
+}, lt = (i) => {
+  const { ticks: t, minor: e, tickAt: r, label: s, tickSize: n, plain: a } = i;
+  return S`
+      <div class=${$({ "outer-gauge": !0, "no-lighting": a })} style=${w(it(i))}>
+        <div class="gauge-wrap">
+          ${t == null ? void 0 : t.map((o, l) => S`
+            <div class="${$(L(i, l, !0))}" style="${w(P(i, o, l))}" v="${r(l)}"></div>`)}
+          ${e == null ? void 0 : e.map((o, l) => S`
+            <div class="${$(L(i, l, !1))}" style="${w(P(i, o, l))}" v=""></div>`)}
+
+
+          ${ot(i)}
+          <div class="dial">
+            <div class="color-band" style="${w(at(i))}"></div>
+            <div class="dial-border"></div>
+            <div class="${$({ lbl: !0, plain: !s })}">
+              <span style="${w(nt(i))}">
+                <strong style="${w({ fontSize: n })}">
+                  ${i.displayValue}
+                </strong><br>${s}
+
+              </span>
+        </div>
+      </div>
+    </div>
+  </div>
+    `;
+}, H = "round", ht = 300, ct = Object.freeze(["diamond", "needle"]), A = ({ aspectRatio: i, defaultHand: t = "diamond", angleRange: e }) => {
+  const [r, s] = e;
+  return Object.freeze({
+    aspectRatio: i,
+    defaultHand: t,
+    angleRange: Object.freeze(e),
+    sweepDeg: Math.abs(s - r),
+    /** @param {number} pct position on the scale, clamped to 0-1 */
+    val2Deg: (n) => r + (s - r) * Math.min(1, Math.max(0, n))
+  });
+}, N = Object.freeze({
+  round: A({ aspectRatio: 1, angleRange: [134, -136] }),
+  semi: A({ aspectRatio: 1.8, angleRange: [-90, 90] }),
+  arc: A({ aspectRatio: 1.65, defaultHand: "needle", angleRange: [-22.5, 22.5] }),
+  bar: A({ aspectRatio: 3.5, angleRange: [0, 0] }),
+  corner: A({ aspectRatio: 1, angleRange: [-90, 0] })
+}), T = {
+  round: lt
+}, q = (i) => Object.prototype.hasOwnProperty.call(N, i) ? i : H, dt = (i) => N[q(i)].aspectRatio, O = (i) => Number.isFinite(Number(i)) && Number(i) > 0, ut = ({ variant: i, size: t, width: e, height: r } = {}) => {
+  const s = dt(i);
+  if (O(e))
+    return { width: Number(e), height: Number(e) / s };
+  if (O(r))
+    return { width: Number(r) * s, height: Number(r) };
+  const n = O(t) ? Number(t) : ht;
+  return { width: n, height: n / s };
+}, gt = "--";
+class D extends Z {
   constructor() {
-    super(), this.size = 300, this.scaleValues = "0,10,20,70,80,90,100", this.scaleColors = "#666, #888, green, yellow, orange, red", this.value = 0, this.valuePrecision = 0, this.ticks = "10", this.minorTicks = 5, this.errors = [], this.hasErrors = !1;
+    super(), this.size = 300, this.variant = H, this.hand = "", this.scaleValues = "0,10,20,70,80,90,100", this.scaleColors = "#666, #888, green, yellow, orange, red", this.value = 0, this.valuePrecision = 0, this.ticks = "10", this.minorTicks = 5, this.errors = [], this.hasErrors = !1;
   }
   errorHandler(t, e) {
     console.error({ [t + "Error"]: e }), this.errors.push({ [t + "Error"]: e }), this.hasErrors = !0;
@@ -1079,37 +1182,46 @@ class E extends R {
       values: t,
       colors: e,
       fluid: r
-    }, i = (n, l) => this.errorHandler(n, l);
-    this.thresholds = j.fromScaleAttributes(s, i), this.errors.length || (this.ticks = this.tickAttr);
+    }, n = (a, o) => this.errorHandler(a, o);
+    this.thresholds = R.fromScaleAttributes(s, n), this.errors.length || (this.ticks = this.tickAttr);
   }
   willUpdate(t) {
     if (t.has("options") && this.options) {
-      for (const [e, r] of Object.entries(this.options))
-        e !== "options" && (this[e] = r);
+      for (const [s, n] of Object.entries(this.options))
+        s !== "options" && (this[s] = n);
       this.errors = [], this.hasErrors = !1, this.initThresholds();
     } else
-      this.thresholds && (t.has("fluidColors") && (this.thresholds.fluid = this.fluidColors), ["scaleColors", "scaleValues", "minorTicks"].some((r) => t.has(r)) && this.initThresholds());
-    if (this.thresholds && this.shadowRoot) {
-      const e = h.parse(
-        getComputedStyle(this.shadowRoot.host).getPropertyValue("--hand-color").trim() || "#ddd"
-      ), r = this.shadowRoot.querySelector("div.dial");
-      if (r && !this.dialButtonInit && (e != null && e.hsl)) {
-        if (e.hsl.l < 40) {
-          r.style.setProperty("--center-color", e.darken(0.2));
-          let { r: s, g: i, b: n } = e.lighten(0.35), l = `radial-gradient(ellipse at center,
-      rgba(${s}, ${i}, ${n}, 1) 0%,
-      rgba(${s}, ${i}, ${n}, .8) 22%,
+      this.thresholds && (t.has("fluidColors") && (this.thresholds.fluid = this.fluidColors), ["scaleColors", "scaleValues", "minorTicks"].some((n) => t.has(n)) ? this.initThresholds() : t.has("variant") && (this.ticks = this.tickAttr));
+    const { width: e, height: r } = this.dimensions;
+    this.style.setProperty("--_lg-width", v(e)), this.style.setProperty("--_lg-height", v(r)), super.willUpdate(t);
+  }
+  /** Colors the center cap. Runs once per rendered dial element. */
+  styleCenterCap() {
+    var n;
+    const t = (n = this.shadowRoot) == null ? void 0 : n.querySelector("div.dial");
+    if (!t || t === this._styledDial)
+      return;
+    const e = getComputedStyle(this), r = e.getPropertyValue("--pivot-color").trim();
+    if (r) {
+      t.style.setProperty("--center-color", r), t.style.setProperty("--center-gradient", "none"), t.style.setProperty("--center-shadow", r), this._styledDial = t;
+      return;
+    }
+    const s = h.parse(e.getPropertyValue("--hand-color").trim() || "#ddd");
+    if (s != null && s.hsl) {
+      if (s.hsl.l < 40) {
+        t.style.setProperty("--center-color", s.darken(0.2));
+        let { r: a, g: o, b: l } = s.lighten(0.35), c = `radial-gradient(ellipse at center,
+      rgba(${a}, ${o}, ${l}, 1) 0%,
+      rgba(${a}, ${o}, ${l}, .8) 22%,
       rgba(0,0,0, .5) 22%,
-      rgba(${s}, ${i}, ${n}, .4) 27%,
+      rgba(${a}, ${o}, ${l}, .4) 27%,
       rgba(0,0,0, .2) 100%
     )${this.plain ? "" : ",conic-gradient(from 180deg at 50.0% 50.0%,rgba(0,0,0,0) 98.00deg,rgba(255,255,255,0.3) 103.00deg, rgba(255,255,255,0.5) 180.00deg,      rgba(255,255,255,0.3) 257.00deg,      rgba(0,0,0,0) 265.00deg    )"}`;
-          r.style.setProperty("--center-gradient", l);
-        } else
-          r.style.setProperty("--center-color", e.lighten(0.2));
-        r.style.setProperty("--center-shadow", e.lighten(0.2)), this.dialButtonInit = !0;
-      }
+        t.style.setProperty("--center-gradient", c);
+      } else
+        t.style.setProperty("--center-color", s.lighten(0.2));
+      t.style.setProperty("--center-shadow", s.lighten(0.2)), this._styledDial = t;
     }
-    super.willUpdate(t);
   }
   connectedCallback() {
     super.connectedCallback(), this.hasAttribute("role") || this.setAttribute("role", "meter");
@@ -1118,12 +1230,14 @@ class E extends R {
     this.initThresholds();
   }
   updated(t) {
-    var r;
-    if ((r = super.updated) == null || r.call(this, t), !this.thresholds)
+    var a;
+    if ((a = super.updated) == null || a.call(this, t), !this.thresholds)
       return;
-    this.setAttribute("aria-valuemin", String(this.min)), this.setAttribute("aria-valuemax", String(this.max)), this.setAttribute("aria-valuenow", String(this.value));
-    const e = Number(this.value.toFixed(this.valuePrecision)).toLocaleString("en-US");
-    this.setAttribute("aria-valuetext", this.label ? `${e} ${this.label}` : e), this.label && this.setAttribute("aria-label", this.label);
+    this.styleCenterCap(), this.setAttribute("aria-valuemin", String(this.min)), this.setAttribute("aria-valuemax", String(this.max));
+    const { hasValue: e, displayValue: r, label: s } = this;
+    this.setAttribute("aria-valuenow", String(e ? this.numericValue : this.min));
+    let n;
+    e ? n = s ? `${r} ${s}` : r : n = s ? `No value for ${s}` : "No value", this.setAttribute("aria-valuetext", n), this.label && this.setAttribute("aria-label", this.label);
   }
   get ticks() {
     return this._ticks;
@@ -1134,12 +1248,12 @@ class E extends R {
     let e;
     if (!t || t === "thresholds")
       e = this.thresholds.ticks, t = "thresholds";
-    else if (H.snum(t) || !t.includes(",")) {
+    else if (I.snum(t) || !t.includes(",")) {
       e = [];
-      let s = Number(t), i = this.spread / s;
-      for (let n = this.min; n < this.max; n += i) {
-        let l = Number(n.toFixed(this.valuePrecision));
-        e.push(l);
+      let s = Number(t), n = this.spread / s;
+      for (let a = this.min; a < this.max; a += n) {
+        let o = Number(a.toFixed(this.valuePrecision));
+        e.push(o);
       }
       e.push(this.max), e = Array.from(new Set(e));
     } else
@@ -1147,10 +1261,10 @@ class E extends R {
     let r = [];
     if (t !== "thresholds" && isFinite(this.minorTicks)) {
       let s = this.minorTicks;
-      e.slice(0, e.length - 1).forEach((i, n) => {
-        let l = e[n + 1], c = (l - i) / s;
-        for (let u = i + c; u < l; u += c)
-          r.push({ v: u, d: this.val2Deg(u) });
+      e.slice(0, e.length - 1).forEach((n, a) => {
+        let o = e[a + 1], c = (o - n) / s;
+        for (let d = n + c; d < o; d += c)
+          r.push({ v: d, d: this.val2Deg(d) });
       });
     }
     this._minor = r, this._ticks = e.map((s) => ({ d: this.val2Deg(s), v: s }));
@@ -1166,49 +1280,40 @@ class E extends R {
     var t;
     return (t = this.thresholds) == null ? void 0 : t.dataItem.max;
   }
-  get tickSize() {
-    return S((9 + this.size / 33).toFixed(1));
+  get effectiveVariant() {
+    const t = q(this.variant);
+    return T[t] ? t : H;
   }
-  get transform() {
-    return (t, e = !0, r = !0) => (r && (t > 0 ? t = 0 - t : t = Math.abs(t)), `${r ? "scale(-1, 1)" : ""} translateX(-100%) translateY(-50%) rotate(${t}deg)`);
+  get effectiveHand() {
+    return ct.includes(this.hand) ? this.hand : N[this.effectiveVariant].defaultHand;
+  }
+  get dimensions() {
+    const { effectiveVariant: t, size: e, width: r, height: s } = this;
+    return ut({ variant: t, size: e, width: r, height: s });
+  }
+  get tickSize() {
+    return v((9 + this.dimensions.width / 33).toFixed(1));
+  }
+  /** `value` as a finite number, or NaN when there is nothing to show. */
+  get numericValue() {
+    const { value: t } = this;
+    if (t == null || t === "")
+      return NaN;
+    const e = Number(t);
+    return Number.isFinite(e) ? e : NaN;
+  }
+  get hasValue() {
+    return !Number.isNaN(this.numericValue);
+  }
+  get displayValue() {
+    return this.hasValue ? Number(this.numericValue.toFixed(this.valuePrecision)).toLocaleString("en-US") : gt;
   }
   get val2Deg() {
-    return (t) => {
-      let e = 270, r = 1 - (t - this.min) / this.spread;
-      return Math.max(0, Math.min(e, r * e)) % 360 - 136;
-    };
+    return (t) => N[this.effectiveVariant].val2Deg((t - this.min) / this.spread);
   }
   get spread() {
     var t;
     return (t = this.thresholds) == null ? void 0 : t.dataItem.spread;
-  }
-  get outerClass() {
-    return {
-      "outer-gauge": !0,
-      "no-lighting": this.plain
-    };
-  }
-  get outerStyle() {
-    let { size: t, setDynamicOuterColor: e } = this, r = {
-      height: S(t),
-      width: S(t),
-      padding: S((t / 40).toFixed(1))
-    };
-    return e && (r["--outer-color"] = this.valueColor), r;
-  }
-  get flipClass() {
-    return (t, e) => ({
-      flip: !t || e && t === this.ticks.length - 1,
-      tick: !0,
-      maj: e,
-      minor: !e
-    });
-  }
-  get labelClass() {
-    return {
-      lbl: !0,
-      plain: !this.label
-    };
   }
   get tickAt() {
     return (t) => {
@@ -1218,87 +1323,25 @@ class E extends R {
       return (Math.round(e.v * 10) / 10).toLocaleString();
     };
   }
-  get fontSize() {
-    return {
-      fontSize: this.tickSize
-    };
-  }
-  get labelStyle() {
-    const { valueColor: t, fontSize: e } = this;
-    return {
-      boxShadow: this.plain ? "none" : `inset 0 -4px 8px ${t}`,
-      outline: this.plain ? `2px solid ${t}` : "none",
-      paddingBottom: S(3),
-      borderRadius: this.plain ? ".41em" : ".5em",
-      ...e
-    };
-  }
-  get dialGradient() {
-    return { background: `conic-gradient(from 181deg, rgba(1,1,1,0) 12%, ${this.thresholds.scaledStops(this.min, this.max, 0.75, 0.125).join(", ")}, rgba(1,1,1,0) 88%)` };
-  }
-  get tickStyle() {
-    return (t, e) => {
-      let { tickSize: r, transform: s, ticks: i } = this;
-      return {
-        fontSize: r,
-        transform: s(t.d, !0, !(e === 0 || e === i.length - 1))
-      };
-    };
-  }
   get valueColor() {
-    const { thresholds: t, value: e } = this;
+    const { thresholds: t, numericValue: e } = this;
     return t.getColor(t.dataItem.pctAtVal(e));
   }
   render() {
-    if (!this.thresholds)
-      return v``;
-    const {
-      dialGradient: t,
-      flipClass: e,
-      labelStyle: r,
-      outerStyle: s,
-      fontSize: i,
-      value: n,
-      outerClass: l,
-      labelClass: o,
-      label: c,
-      valuePrecision: u,
-      tickStyle: d,
-      tickAt: b,
-      ticks: g,
-      minor: w,
-      val2Deg: P
-    } = this, T = { transform: `rotate(${P(n)}deg)` };
-    return v`
-      <div class=${M(l)} style=${x(s)}>
-        <div class="gauge-wrap">
-          ${g == null ? void 0 : g.map((D, $) => v`
-            <div class="${M(e($, !0))}" style="${x(d(D, $))}" v="${b($)}"></div>`)}
-          ${w == null ? void 0 : w.map((D, $) => v`
-            <div class="${M(e($, !1))}" style="${x(d(D, $))}" v=""></div>`)}
-
-
-          <div class="hand" style="${x(T)}"></div>
-          <div class="dial">
-            <div class="color-band" style="${x(t)}"></div>
-            <div class="dial-border"></div>
-            <div class="${M(o)}">
-              <span style="${x(r)}">
-                <strong style="${x(i)}">
-                  ${Number(n.toFixed(u)).toLocaleString("en-US")}
-                </strong><br>${c}
-
-              </span>
-        </div>
-      </div>
-    </div>
-  </div>
-    `;
+    return this.thresholds ? T[this.effectiveVariant](this) : S``;
   }
 }
-B(E, "styles", G), B(E, "properties", {
+M(D, "styles", X), M(D, "properties", {
   size: { type: Number },
   //50-1000
+  width: { type: Number },
+  // wins over height and size
+  height: { type: Number },
+  // wins over size
+  variant: { type: String },
+  // round (default), semi, arc, bar, corner
+  hand: { type: String },
+  // diamond, needle
   scaleValues: { type: String },
   //0,10, 40, 65, 90,100
   scaleColors: { type: String },
@@ -1320,12 +1363,15 @@ B(E, "styles", G), B(E, "properties", {
   setDynamicOuterColor: { type: Boolean },
   options: { type: Object }
 });
-class Q extends E {
+class bt extends D {
 }
-customElements.define("live-gauge", Q);
-customElements.define("lit-gauge", class extends E {
+customElements.define("live-gauge", bt);
+customElements.define("lit-gauge", class extends D {
 });
 export {
-  E as LitGauge,
-  Q as LiveGauge
+  N as GAUGE_VARIANTS,
+  D as LitGauge,
+  bt as LiveGauge,
+  dt as getVariantAspect,
+  ut as resolveDimensions
 };

@@ -1,17 +1,26 @@
 import { html, LitElement } from 'lit';
-import { classMap } from 'lit/directives/class-map.js';
-import { styleMap } from 'lit/directives/style-map.js';
 import {guageStyles} from './css.js';
 import {Thresholds} from './thresholds';
 import {isType} from './my-type.js';
 import {Color} from 'modern-color';
+import {px} from './util.js';
+import {
+  DEFAULT_VARIANT, GAUGE_VARIANTS, HANDS, VARIANT_RENDERERS,
+  normalizeVariant, resolveDimensions
+} from './variants/registry.js';
 
-export const px = n => `${n}px`;
+export {px};
+
+const NO_VALUE = '--';
 export class LitGauge extends LitElement {
   static styles = guageStyles;
 
   static properties = {
     size: { type: Number }, //50-1000
+    width: { type: Number }, // wins over height and size
+    height: { type: Number }, // wins over size
+    variant: { type: String }, // round (default), semi, arc, bar, corner
+    hand: { type: String }, // diamond, needle
     scaleValues: {type: String}, //0,10, 40, 65, 90,100
     scaleColors: {type: String}, //blue, aqua, green, yellow, red
     value: { type: Number }, //50
@@ -30,6 +39,8 @@ export class LitGauge extends LitElement {
   constructor() {
     super();
     this.size = 300;
+    this.variant = DEFAULT_VARIANT;
+    this.hand = '';
     this.scaleValues = `0,10,20,70,80,90,100`;
     this.scaleColors = '#666, #888, green, yellow, orange, red';
     this.value = 0;
@@ -84,35 +95,56 @@ export class LitGauge extends LitElement {
       const reinit = ['scaleColors', 'scaleValues', 'minorTicks'].some(key => props.has(key));
       if (reinit) {
         this.initThresholds();
+      } else if (props.has('variant')) {
+        // tick angles are cached when ticks are generated
+        this.ticks = this.tickAttr;
       }
     }
 
-    if (this.thresholds && this.shadowRoot) {
-      const handColor = Color.parse(
-        getComputedStyle(this.shadowRoot.host).getPropertyValue('--hand-color').trim() || '#ddd'
-      );
-      const dial = this.shadowRoot.querySelector('div.dial');
-      if (dial && !this.dialButtonInit && handColor?.hsl) {
-        // center dial button should be like the hand color
-        if (handColor.hsl.l < 40) {
-          dial.style.setProperty('--center-color', handColor.darken(.2));
-          let {r, g, b} = handColor.lighten(.35);
-          let cg = `radial-gradient(ellipse at center,
+    // Private custom properties rather than inline width/height, so that
+    // consumer stylesheets can still override the host size.
+    const {width, height} = this.dimensions;
+    this.style.setProperty('--_lg-width', px(width));
+    this.style.setProperty('--_lg-height', px(height));
+    super.willUpdate(props);
+  }
+
+  /** Colors the center cap. Runs once per rendered dial element. */
+  styleCenterCap() {
+    const dial = this.shadowRoot?.querySelector('div.dial');
+    if (!dial || dial === this._styledDial) {
+      return;
+    }
+    const hostStyle = getComputedStyle(this);
+    const pivotColor = hostStyle.getPropertyValue('--pivot-color').trim();
+    if (pivotColor) {
+      dial.style.setProperty('--center-color', pivotColor);
+      dial.style.setProperty('--center-gradient', 'none');
+      dial.style.setProperty('--center-shadow', pivotColor);
+      this._styledDial = dial;
+      return;
+    }
+    const handColor = Color.parse(hostStyle.getPropertyValue('--hand-color').trim() || '#ddd');
+    if (!handColor?.hsl) {
+      return;
+    }
+    // center dial button should be like the hand color
+    if (handColor.hsl.l < 40) {
+      dial.style.setProperty('--center-color', handColor.darken(.2));
+      let {r, g, b} = handColor.lighten(.35);
+      let cg = `radial-gradient(ellipse at center,
       rgba(${r}, ${g}, ${b}, 1) 0%,
       rgba(${r}, ${g}, ${b}, .8) 22%,
       rgba(0,0,0, .5) 22%,
       rgba(${r}, ${g}, ${b}, .4) 27%,
       rgba(0,0,0, .2) 100%
     )${this.plain ? '' : ',conic-gradient(from 180deg at 50.0% 50.0%,rgba(0,0,0,0) 98.00deg,rgba(255,255,255,0.3) 103.00deg, rgba(255,255,255,0.5) 180.00deg,      rgba(255,255,255,0.3) 257.00deg,      rgba(0,0,0,0) 265.00deg    )'}`;
-          dial.style.setProperty('--center-gradient', cg);
-        } else {
-          dial.style.setProperty('--center-color', handColor.lighten(.2));
-        }
-        dial.style.setProperty('--center-shadow', handColor.lighten(.2));
-        this.dialButtonInit = true;
-      }
+      dial.style.setProperty('--center-gradient', cg);
+    } else {
+      dial.style.setProperty('--center-color', handColor.lighten(.2));
     }
-    super.willUpdate(props);
+    dial.style.setProperty('--center-shadow', handColor.lighten(.2));
+    this._styledDial = dial;
   }
 
   connectedCallback() {
@@ -131,11 +163,19 @@ export class LitGauge extends LitElement {
     if (!this.thresholds) {
       return;
     }
+    this.styleCenterCap();
     this.setAttribute('aria-valuemin', String(this.min));
     this.setAttribute('aria-valuemax', String(this.max));
-    this.setAttribute('aria-valuenow', String(this.value));
-    const display = Number(this.value.toFixed(this.valuePrecision)).toLocaleString('en-US');
-    this.setAttribute('aria-valuetext', this.label ? `${display} ${this.label}` : display);
+    const {hasValue, displayValue, label} = this;
+    // role="meter" requires aria-valuenow; aria-valuetext is what gets announced
+    this.setAttribute('aria-valuenow', String(hasValue ? this.numericValue : this.min));
+    let valueText;
+    if (hasValue) {
+      valueText = label ? `${displayValue} ${label}` : displayValue;
+    } else {
+      valueText = label ? `No value for ${label}` : 'No value';
+    }
+    this.setAttribute('aria-valuetext', valueText);
     if (this.label) {
       this.setAttribute('aria-label', this.label);
     }
@@ -202,69 +242,45 @@ export class LitGauge extends LitElement {
   get max(){
     return this.thresholds?.dataItem.max;
   }
-  get tickSize() {
-    return px((9 + (this.size / 33)).toFixed(1));
+  get effectiveVariant() {
+    const variant = normalizeVariant(this.variant);
+    return VARIANT_RENDERERS[variant] ? variant : DEFAULT_VARIANT;
   }
-  get transform() {
-    return (d, scale = true, flipped = true) => {
-      //flipped = scale && Math.abs(d) > 100;
-      if (flipped) {
-        if (d > 0) {
-          d = 0 - d;
-        } else {
-          d = Math.abs(d);
-        }
-      }
-      return `${flipped ? 'scale(-1, 1)' : ''} translateX(-100%) translateY(-50%) rotate(${d}deg)`;
-    };
+  get effectiveHand() {
+    return HANDS.includes(this.hand) ? this.hand : GAUGE_VARIANTS[this.effectiveVariant].defaultHand;
+  }
+  get dimensions() {
+    const {effectiveVariant: variant, size, width, height} = this;
+    return resolveDimensions({variant, size, width, height});
+  }
+  get tickSize() {
+    return px((9 + (this.dimensions.width / 33)).toFixed(1));
+  }
+
+  /** `value` as a finite number, or NaN when there is nothing to show. */
+  get numericValue() {
+    const {value} = this;
+    if (value === null || value === undefined || value === '') {
+      return NaN;
+    }
+    const n = Number(value);
+    return Number.isFinite(n) ? n : NaN;
+  }
+  get hasValue() {
+    return !Number.isNaN(this.numericValue);
+  }
+  get displayValue() {
+    if (!this.hasValue) {
+      return NO_VALUE;
+    }
+    return Number(this.numericValue.toFixed(this.valuePrecision)).toLocaleString('en-US');
   }
 
   get val2Deg() {
-    return v => {
-      let degSpread = 270;
-      let vdeg = (1 - ((v - this.min) / this.spread));
-      return (Math.max(0, Math.min(degSpread, vdeg * degSpread)) % 360) - 136;
-
-    };
+    return v => GAUGE_VARIANTS[this.effectiveVariant].val2Deg((v - this.min) / this.spread);
   }
   get spread(){
     return this.thresholds?.dataItem.spread;
-  }
-
-  get outerClass(){
-    return {
-      'outer-gauge': true,
-      'no-lighting': this.plain
-    };
-  }
-
-  get outerStyle(){
-    let {size, setDynamicOuterColor} = this;
-    let style = {
-      height: px(size),
-      width: px(size),
-      padding: px((size / 40).toFixed(1))
-    };
-    if (setDynamicOuterColor){
-      style['--outer-color'] = this.valueColor;
-    }
-    return style;
-  }
-
-  get flipClass(){
-    return (i, maj) => {
-      return {
-        flip: !i || (maj && i === this.ticks.length - 1),
-        tick: true,
-        maj, minor: !maj
-      };
-    };
-  }
-  get labelClass(){
-    return {
-      lbl: true,
-      plain: !this.label
-    };
   }
 
   get tickAt(){
@@ -276,80 +292,15 @@ export class LitGauge extends LitElement {
       return (Math.round(t.v * 10) / 10).toLocaleString();
     };
   }
-  get fontSize(){
-    return {
-      fontSize: this.tickSize
-    };
-  }
-  get labelStyle(){
-    const {valueColor, fontSize} = this;
-    return  {
-      boxShadow: this.plain ? 'none' : `inset 0 -4px 8px ${valueColor}`,
-      outline: this.plain ? `2px solid ${valueColor}` : 'none',
-      paddingBottom: px(3),
-      borderRadius: this.plain ? '.41em' : '.5em',
-      ...fontSize
-    };
-  }
-
-  get dialGradient(){
-    /*if (!this.thresholds){
-      return {}
-    }*/
-    let stops = this.thresholds.scaledStops(this.min, this.max, .75, .125);
-    let conic = 'conic-gradient(from 181deg, rgba(1,1,1,0) 12%,';
-    return {background: `${conic} ${stops.join(', ')}, rgba(1,1,1,0) 88%)`};
-  }
-  get tickStyle(){
-    return (t, i) => {
-      let {tickSize, transform, ticks} = this;
-      return {
-        fontSize: tickSize,
-        transform: transform(t.d, true, !(i === 0 || i === ticks.length - 1))
-      };
-    };
-  }
   get valueColor(){
-    const {thresholds, value} = this;
-    return thresholds.getColor(thresholds.dataItem.pctAtVal(value));
+    const {thresholds, numericValue} = this;
+    return thresholds.getColor(thresholds.dataItem.pctAtVal(numericValue));
   }
   render() {
     if (!this.thresholds){
       return html``;
     }
-
-    const {dialGradient, flipClass, labelStyle,
-      outerStyle, fontSize, value, outerClass,
-      labelClass, label, valuePrecision,
-      tickStyle, tickAt, ticks, minor, val2Deg} = this;
-
-    const handStyle = {transform: `rotate(${val2Deg(value)}deg)`};
-
-    return html`
-      <div class=${classMap(outerClass)} style=${styleMap(outerStyle)}>
-        <div class="gauge-wrap">
-          ${ticks?.map((t, i) => html`
-            <div class="${classMap(flipClass(i, true))}" style="${styleMap(tickStyle(t, i))}" v="${tickAt(i)}"></div>`)}
-          ${minor?.map((t, i) => html`
-            <div class="${classMap(flipClass(i, false))}" style="${styleMap(tickStyle(t, i))}" v=""></div>`)}
-
-
-          <div class="hand" style="${styleMap(handStyle)}"></div>
-          <div class="dial">
-            <div class="color-band" style="${styleMap(dialGradient)}"></div>
-            <div class="dial-border"></div>
-            <div class="${classMap(labelClass)}">
-              <span style="${styleMap(labelStyle)}">
-                <strong style="${styleMap(fontSize)}">
-                  ${Number(value.toFixed(valuePrecision)).toLocaleString('en-US')}
-                </strong><br>${label}
-
-              </span>
-        </div>
-      </div>
-    </div>
-  </div>
-    `;
+    return VARIANT_RENDERERS[this.effectiveVariant](this);
   }
 }
 

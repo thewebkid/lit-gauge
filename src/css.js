@@ -2,6 +2,9 @@ import {css} from 'lit';
 
 export const guageStyles = css`
   :host {
+    display: inline-block;
+    width: var(--_lg-width);
+    height: var(--_lg-height);
     --font-fam:  Roboto, -apple-system, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --outer-color:#444;
     --hand-color: #ddd;
@@ -23,6 +26,17 @@ export const guageStyles = css`
     --dial-border-width: 1px;
     --dial-border-color:#111;
     --label-min-width:3em;
+    --needle-width: 2px;
+    --pivot-size: 8%;
+    --tick-length: 5%;
+    --tick-label-offset: 0px;
+    /* used by the band and landscape variants */
+    --band-border-color: transparent;
+    --band-border-width: 0px;
+    --host-background: transparent;
+  }
+  :host([hidden]) {
+    display: none;
   }
   :host *{
     box-sizing: border-box;
@@ -33,7 +47,7 @@ export const guageStyles = css`
     background: transparent;
     border: none;
     box-shadow: none;
-    display: inline-block;
+    display: block; /* keeps the host baseline at its bottom edge */
     border-radius: 50%;
   }
   :host .outer-gauge.no-lighting  .gauge-wrap{
@@ -62,6 +76,12 @@ export const guageStyles = css`
     clip-path: polygon(50% 0, 100% 95%, 50% 100%, 0 95%, 50% 0);
     box-shadow: 2px 10px 2px #333;
   }
+  :host .hand.needle {
+    width: var(--needle-width);
+    left: calc(50% - var(--needle-width) / 2);
+    clip-path: none;
+    box-shadow: none;
+  }
   :host .tick {
     width: 0px;
     height: 100%;
@@ -76,7 +96,7 @@ export const guageStyles = css`
     content: attr(v);
     position: absolute;
     height: 5%;
-    bottom: 91%;
+    bottom: calc(91% + var(--tick-label-offset));
     text-align: center;
     width: 80px;
     margin-left: -40px;
@@ -87,20 +107,21 @@ export const guageStyles = css`
   }
   :host .tick.flip:before {
     transform: scale(1, -1);
-    bottom:92.5%;
+    bottom: calc(92.5% + var(--tick-label-offset));
   }
   :host .tick:after {
     content: '';
     position: absolute;
     background-color: var(--tick-color);
     width: 1px;
-    height: 5%;
+    height: var(--tick-length);
     bottom: 80%;
   }
   :host .tick.minor:after {
     width: .7px;
-    height: 2.5%;
+    height: calc(var(--tick-length) / 2);
     bottom: 82.2%;
+    background-color: var(--minor-tick-color, var(--tick-color));
   }
   :host div.dial {
     position: relative;
@@ -155,13 +176,13 @@ export const guageStyles = css`
     border-radius: 50%;
     box-shadow:0 0 0 1px var(--center-shadow);
     //border-color: var(--center-color);
-    height: 8%;
-    width: 8%;
+    height: var(--pivot-size);
+    width: var(--pivot-size);
     position: absolute;
     display: inline-block;
     top: 50%;
     left: 50%;
-    margin:-4%;
+    margin: calc(var(--pivot-size) / -2);
     z-index: 14;
    }
   :host .color-band {
