@@ -52,6 +52,30 @@
       --tick-label-shadow: 0 1px 1px black;
       --label-bg: #ccc;
     }
+
+    .playground {
+      margin: 32px 0 16px;
+      color: white;
+    }
+
+    .playground label {
+      margin-right: 16px;
+    }
+
+    .playground .stage {
+      display: flex;
+      align-items: flex-end;
+      height: 340px;
+    }
+
+    #play[variant="arc"] {
+      --host-background: radial-gradient(circle at 50% 108%, #67a9c0 0%, #14465a 42%, #0b1218 100%);
+      --label-bg: #0d2430;
+    }
+
+    .note {
+      color: #8b949e;
+    }
   </style>
 </head>
 <body>
@@ -92,8 +116,36 @@
   ></lit-gauge>
 </div>
 
+<div class="playground">
+  <label>Variant
+    <select id="variant">
+      <option>round</option>
+      <option>semi</option>
+      <option>arc</option>
+      <option>bar</option>
+      <option>corner</option>
+    </select>
+  </label>
+  <label>Hand
+    <select id="hand">
+      <option value="">default</option>
+      <option>diamond</option>
+      <option>needle</option>
+    </select>
+  </label>
+  <div class="stage">
+    <live-gauge
+      id="play" variant="round" size="320" label="AMPS"
+      scaleValues="0,20,60,75,90,100"
+      scaleColors="#375a7f,green,yellow,orange,red"
+      ticks="5" minorTicks="5" valuePrecision="1"
+    ></live-gauge>
+  </div>
+</div>
+
 <div>
   <a style="color:white" href="https://thewebkid.com/modules/lit-gauge">Build your own here</a>
+  <span class="note">(the builder only covers the round gauge for now)</span>
 </div>
 <script>
 
@@ -106,6 +158,16 @@
     fluidColors: false,
     plain: true
   }
+  const play = document.querySelector('#play');
+  for (const name of ['variant', 'hand']) {
+    document.querySelector(`#${name}`).addEventListener('change', ({target}) => {
+      if (target.value) {
+        play.setAttribute(name, target.value);
+      } else {
+        play.removeAttribute(name);
+      }
+    });
+  }
   const setVal = () => {
     let v = vals[i % vals.length];
     g1.value = g4.value = v;
@@ -114,6 +176,7 @@
 
     g2.value = 150 - v2;
     g3.value = v3;
+    play.value = v2;
     i++;
   }
   setInterval(setVal, 200)
