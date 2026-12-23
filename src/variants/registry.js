@@ -1,4 +1,8 @@
 import {renderRound} from './round.js';
+import {renderSemi} from './semi.js';
+import {renderArc} from './arc.js';
+import {renderBar} from './bar.js';
+import {renderCorner} from './corner.js';
 
 export const DEFAULT_VARIANT = 'round';
 export const DEFAULT_SIZE = 300;
@@ -29,10 +33,13 @@ export const GAUGE_VARIANTS = Object.freeze({
   corner: defineVariant({aspectRatio: 1, angleRange: [-90, 0]})
 });
 
-/** Variants without a renderer yet are drawn as `round`. */
-export const VARIANT_RENDERERS = {
-  round: renderRound
-};
+export const VARIANT_RENDERERS = Object.freeze({
+  round: renderRound,
+  semi: renderSemi,
+  arc: renderArc,
+  bar: renderBar,
+  corner: renderCorner
+});
 
 export const normalizeVariant = variant =>
   Object.prototype.hasOwnProperty.call(GAUGE_VARIANTS, variant) ? variant : DEFAULT_VARIANT;

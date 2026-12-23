@@ -31,8 +31,8 @@ export const guageStyles = css`
     --tick-length: 5%;
     --tick-label-offset: 0px;
     /* used by the band and landscape variants */
-    --band-border-color: transparent;
-    --band-border-width: 0px;
+    --band-border-color: rgba(255, 255, 255, .65);
+    --band-border-width: 1px;
     --host-background: transparent;
   }
   :host([hidden]) {

@@ -1,5 +1,6 @@
 import { html, LitElement } from 'lit';
 import {guageStyles} from './css.js';
+import {variantStyles} from './variants/styles.js';
 import {Thresholds} from './thresholds';
 import {isType} from './my-type.js';
 import {Color} from 'modern-color';
@@ -13,7 +14,7 @@ export {px};
 
 const NO_VALUE = '--';
 export class LitGauge extends LitElement {
-  static styles = guageStyles;
+  static styles = [guageStyles, variantStyles];
 
   static properties = {
     size: { type: Number }, //50-1000
@@ -243,8 +244,7 @@ export class LitGauge extends LitElement {
     return this.thresholds?.dataItem.max;
   }
   get effectiveVariant() {
-    const variant = normalizeVariant(this.variant);
-    return VARIANT_RENDERERS[variant] ? variant : DEFAULT_VARIANT;
+    return normalizeVariant(this.variant);
   }
   get effectiveHand() {
     return HANDS.includes(this.hand) ? this.hand : GAUGE_VARIANTS[this.effectiveVariant].defaultHand;
@@ -276,6 +276,10 @@ export class LitGauge extends LitElement {
     return Number(this.numericValue.toFixed(this.valuePrecision)).toLocaleString('en-US');
   }
 
+  /** Position of a value on the scale, clamped to 0-1. */
+  pct(v) {
+    return Math.min(1, Math.max(0, (v - this.min) / this.spread));
+  }
   get val2Deg() {
     return v => GAUGE_VARIANTS[this.effectiveVariant].val2Deg((v - this.min) / this.spread);
   }
