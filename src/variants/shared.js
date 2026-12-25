@@ -82,11 +82,57 @@ export const renderMarks = (gauge, pointAt, reach) => {
     </g>`;
 };
 
+/** Average glyph width of the digits, relative to the font size. */
+const GLYPH = .55;
+const LABEL_GAP = .1;
+
+/**
+ * Which tick labels fit without colliding. The first and last are always kept.
+ * Evenly spaced ticks are thinned by a constant stride, so the scale stays
+ * regular; uneven ones (thresholds) are kept greedily.
+ * @param {string[]} texts label text per tick
+ * @param {number[]} at position of each tick along the scale, in px
+ * @returns {number[]} indexes to draw
+ */
+export const fitLabels = (texts, at, font) => {
+  const last = texts.length - 1;
+  const clear = (a, b) => Math.abs(at[b] - at[a]) >=
+    ((`${texts[a]}`.length + `${texts[b]}`.length) * GLYPH / 2 + LABEL_GAP) * font;
+  const all = texts.map((_, i) => i);
+  if (last < 2) {
+    return all;
+  }
+  const step = at[1] - at[0];
+  if (at.every((x, i) => !i || Math.abs(x - at[i - 1] - step) < .5)) {
+    for (let stride = 1; stride < last; stride++) {
+      const kept = all.filter(i => i === last || (i % stride === 0 && last - i >= stride));
+      if (kept.every((i, n) => !n || clear(kept[n - 1], i))) {
+        return kept;
+      }
+    }
+    return [0, last];
+  }
+  const kept = [0];
+  for (let i = 1; i < last; i++) {
+    if (clear(kept[kept.length - 1], i) && clear(i, last)) {
+      kept.push(i);
+    }
+  }
+  return [...kept, last];
+};
+
 /** Tick labels with their baselines tangent to the arc. */
-export const renderArcLabels = (gauge, cx, cy, r) => gauge.ticks?.map((tick, i) => svg`
-  <g transform="translate(${polar(cx, cy, r, tick.d)}) rotate(${round2(tick.d)})">
-    <text class="mark-label">${gauge.tickAt(i)}</text>
-  </g>`);
+export const renderArcLabels = (gauge, cx, cy, r) => {
+  const ticks = gauge.ticks ?? [];
+  const font = parseFloat(gauge.tickSize);
+  const texts = ticks.map((_, i) => gauge.tickAt(i) ?? '');
+  // measured where the glyphs are, a little outside the baseline radius
+  const at = ticks.map(tick => tick.d * Math.PI / 180 * (r + font * .35));
+  return fitLabels(texts, at, font).map(i => svg`
+    <g transform="translate(${polar(cx, cy, r, ticks[i].d)}) rotate(${round2(ticks[i].d)})">
+      <text class="mark-label">${texts[i]}</text>
+    </g>`);
+};
 
 /**
  * Pointer for the polar variants, drawn between two radii of the pivot.

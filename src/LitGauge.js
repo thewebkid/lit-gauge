@@ -4,7 +4,7 @@ import {variantStyles} from './variants/styles.js';
 import {Thresholds} from './thresholds';
 import {isType} from './my-type.js';
 import {Color} from 'modern-color';
-import {px} from './util.js';
+import {cleanNumber, labelDecimals, px} from './util.js';
 import {
   DEFAULT_VARIANT, GAUGE_VARIANTS, HANDS, VARIANT_RENDERERS,
   normalizeVariant, resolveDimensions
@@ -62,6 +62,8 @@ export class LitGauge extends LitElement {
   }
 
   initThresholds(){
+    this.errors = [];
+    this.hasErrors = false;
 
     let {scaleValues, scaleColors, fluidColors} = this;
     // Do not pass this.min/this.max — those getters read the previous
@@ -86,11 +88,11 @@ export class LitGauge extends LitElement {
         if (k === 'options') continue;
         this[k] = v;
       }
-      this.errors = [];
-      this.hasErrors = false;
       this.initThresholds();
-    } else if (this.thresholds) {
-      if (props.has('fluidColors')) {
+    } else if (this.hasUpdated) {
+      // Not gated on this.thresholds: bad input leaves it unset, and the next
+      // good input has to be able to rebuild it.
+      if (props.has('fluidColors') && this.thresholds) {
         this.thresholds.fluid = this.fluidColors;
       }
       const reinit = ['scaleColors', 'scaleValues', 'minorTicks'].some(key => props.has(key));
@@ -110,22 +112,29 @@ export class LitGauge extends LitElement {
     super.willUpdate(props);
   }
 
-  /** Colors the center cap. Runs once per rendered dial element. */
+  /**
+   * Colors the round variant's center cap. Re-run when the dial or `plain`
+   * changes, and by the theme probe when --hand-color or --pivot-color does.
+   */
   styleCenterCap() {
     const dial = this.shadowRoot?.querySelector('div.dial');
-    if (!dial || dial === this._styledDial) {
+    const probe = this.shadowRoot?.querySelector('.theme-probe');
+    if (!dial || !probe) {
       return;
     }
-    const hostStyle = getComputedStyle(this);
-    const pivotColor = hostStyle.getPropertyValue('--pivot-color').trim();
+    this._styledDial = dial;
+    ['--center-color', '--center-gradient', '--center-shadow']
+      .forEach(name => dial.style.removeProperty(name));
+
+    const pivotColor = getComputedStyle(this).getPropertyValue('--pivot-color').trim();
     if (pivotColor) {
       dial.style.setProperty('--center-color', pivotColor);
       dial.style.setProperty('--center-gradient', 'none');
       dial.style.setProperty('--center-shadow', pivotColor);
-      this._styledDial = dial;
       return;
     }
-    const handColor = Color.parse(hostStyle.getPropertyValue('--hand-color').trim() || '#ddd');
+    // the probe resolves --hand-color to a plain color, whatever syntax was used
+    const handColor = Color.parse(getComputedStyle(probe).color);
     if (!handColor?.hsl) {
       return;
     }
@@ -145,7 +154,6 @@ export class LitGauge extends LitElement {
       dial.style.setProperty('--center-color', handColor.lighten(.2));
     }
     dial.style.setProperty('--center-shadow', handColor.lighten(.2));
-    this._styledDial = dial;
   }
 
   connectedCallback() {
@@ -164,7 +172,10 @@ export class LitGauge extends LitElement {
     if (!this.thresholds) {
       return;
     }
-    this.styleCenterCap();
+    const dial = this.shadowRoot?.querySelector('div.dial');
+    if (dial && (dial !== this._styledDial || changed?.has('plain'))) {
+      this.styleCenterCap();
+    }
     this.setAttribute('aria-valuemin', String(this.min));
     this.setAttribute('aria-valuemax', String(this.max));
     const {hasValue, displayValue, label} = this;
@@ -203,10 +214,10 @@ export class LitGauge extends LitElement {
       ticks = [];
       let count = Number(v);
       if (count > 0) {
-        let incr = this.spread / count;
-        for (let val = this.min; val < this.max; val += incr){
-          let tv = Number(val.toFixed(this.valuePrecision));
-          ticks.push(tv);
+        // by index, so floating-point drift can't add a tick next to max
+        const incr = this.spread / count;
+        for (let i = 0; i < count - 1e-9; i++){
+          ticks.push(cleanNumber(this.min + incr * i));
         }
         allowMinor = true;
       }
@@ -233,6 +244,7 @@ export class LitGauge extends LitElement {
 
     }
     this._minor = minor;
+    this._labelDecimals = labelDecimals(ticks);
     this._ticks = ticks.map(v => {
       const d = this.val2Deg(v);
       return {d, v};
@@ -300,7 +312,7 @@ export class LitGauge extends LitElement {
         return this.tickLabels.split(',')[i];
       }
       let t = this.ticks[i];
-      return (Math.round(t.v * 10) / 10).toLocaleString();
+      return t.v.toLocaleString(undefined, {maximumFractionDigits: this._labelDecimals});
     };
   }
   get valueColor(){

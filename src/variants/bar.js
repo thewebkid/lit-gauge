@@ -1,6 +1,6 @@
 import { nothing, svg } from 'lit';
 import {px} from '../util.js';
-import {place, renderBand, renderFrame, renderMarks, renderReadout} from './shared.js';
+import {fitLabels, place, renderBand, renderFrame, renderMarks, renderReadout} from './shared.js';
 
 const marker = (gauge, x, y, reach) => {
   if (!gauge.hasValue) {
@@ -30,13 +30,17 @@ export const renderBar = gauge => {
   const x = pct => Math.round((margin + length * pct) * 100) / 100;
   const xAt = v => x(gauge.pct(v));
 
+  const ticks = gauge.ticks ?? [];
+  const texts = ticks.map((_, i) => gauge.tickAt(i) ?? '');
+  const shown = fitLabels(texts, ticks.map(tick => xAt(tick.v)), font);
+
   return renderFrame(gauge, {
     fontSize,
     drawing: svg`
       ${renderBand(gauge, (a, b) => `M ${x(a)} ${y} L ${x(b)} ${y}`, band)}
       ${renderMarks(gauge, ({v}, offset) => [xAt(v), y + offset], band)}
-      ${gauge.ticks?.map((tick, i) => svg`
-        <text class="mark-label" x=${xAt(tick.v)} y=${baseline}>${gauge.tickAt(i)}</text>`)}
+      ${shown.map(i => svg`
+        <text class="mark-label" x=${xAt(ticks[i].v)} y=${baseline}>${texts[i]}</text>`)}
       ${marker(gauge, gauge.hasValue ? xAt(gauge.numericValue) : 0, y, reach)}`,
     readout: renderReadout(gauge, {...place(dimensions, {x: 0, y: y + reach + 2}), right: '0'}, {fontSize})
   });

@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import {px} from '../util.js';
+import {fitLabels} from './shared.js';
 
 const tickTransform = (d, flipped) => {
   if (flipped) {
@@ -60,20 +61,37 @@ const renderHand = gauge => {
   return html`<div class=${classMap(classes)} style=${styleMap(style)}></div>`;
 };
 
+/** Below this width the dial can't carry every tick label. */
+const CROWDED_WIDTH = 100;
+
+/** Label per major tick; crowded ones are blanked on small dials. */
+const tickLabelTexts = gauge => {
+  const texts = gauge.ticks?.map((_, i) => gauge.tickAt(i) ?? '') ?? [];
+  const {width} = gauge.dimensions;
+  if (width >= CROWDED_WIDTH) {
+    return texts;
+  }
+  const at = gauge.ticks.map(t => Math.abs(t.d - gauge.ticks[0].d) * Math.PI / 180 * width * .36);
+  const shown = new Set(fitLabels(texts, at, parseFloat(gauge.tickSize)));
+  return texts.map((text, i) => shown.has(i) ? text : '');
+};
+
 /** The 270° dial. */
 export const renderRound = gauge => {
-  const {ticks, minor, tickAt, label, tickSize, plain} = gauge;
+  const {ticks, minor, label, tickSize, plain} = gauge;
+  const texts = tickLabelTexts(gauge);
 
   return html`
       <div class=${classMap({'outer-gauge': true, 'no-lighting': plain})} style=${styleMap(outerStyle(gauge))}>
         <div class="gauge-wrap">
           ${ticks?.map((t, i) => html`
-            <div class="${classMap(tickClass(gauge, i, true))}" style="${styleMap(tickStyle(gauge, t, i))}" v="${tickAt(i)}"></div>`)}
+            <div class="${classMap(tickClass(gauge, i, true))}" style="${styleMap(tickStyle(gauge, t, i))}" v="${texts[i]}"></div>`)}
           ${minor?.map((t, i) => html`
             <div class="${classMap(tickClass(gauge, i, false))}" style="${styleMap(tickStyle(gauge, t, i))}" v=""></div>`)}
 
 
           ${renderHand(gauge)}
+          <span class="theme-probe" aria-hidden="true" @transitionend=${() => gauge.styleCenterCap()}></span>
           <div class="dial">
             <div class="color-band" style="${styleMap(dialGradient(gauge))}"></div>
             <div class="dial-border"></div>

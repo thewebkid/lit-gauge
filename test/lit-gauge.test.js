@@ -703,3 +703,104 @@ describe('SVG variants: shared behavior', () => {
     expect(new Set(bottoms).size, bottoms.join()).to.equal(1);
   });
 });
+
+describe('tick positions and labels', () => {
+  const labels = el => [...el.shadowRoot.querySelectorAll('.tick.maj')].map(n => n.getAttribute('v'));
+
+  for (const [max, ticks, expected] of [
+    [1, 10, ['0', '0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '1']],
+    [5, 10, ['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5']],
+    [100, 4, ['0', '25', '50', '75', '100']]
+  ]) {
+    it(`labels 0-${max} truthfully at valuePrecision 0`, async () => {
+      const el = await ready(await fixture(html`
+        <live-gauge scaleValues="0,${max}" scaleColors="#333" ticks="${ticks}" valuePrecision="0"></live-gauge>`));
+      expect(labels(el)).to.deep.equal(expected);
+      expect(el.ticks.map(t => t.v)).to.deep.equal(expected.map(Number));
+    });
+  }
+
+  it('does not add a stray tick next to max through float drift', async () => {
+    const el = await ready(await fixture(html`
+      <live-gauge scaleValues="0,1" scaleColors="#333" ticks="10"></live-gauge>`));
+    expect(el.ticks).to.have.length(11);
+  });
+});
+
+describe('center cap theming', () => {
+  const cap = el => el.shadowRoot.querySelector('div.dial').style.getPropertyValue('--center-color');
+
+  it('follows --hand-color and --pivot-color changes without any property update', async () => {
+    const el = await ready(await fixture(html`<live-gauge></live-gauge>`));
+    const initial = cap(el);
+    el.style.setProperty('--hand-color', '#ff0000');
+    await waitUntil(() => cap(el) !== initial, 'cap follows the hand color');
+    const red = cap(el);
+    el.style.setProperty('--hand-color', '#0000ff');
+    await waitUntil(() => cap(el) !== red, 'cap follows a second change');
+    el.style.setProperty('--pivot-color', 'rgb(1, 2, 3)');
+    await waitUntil(() => cap(el) === 'rgb(1, 2, 3)', 'cap follows the pivot color');
+    el.style.removeProperty('--pivot-color');
+    await waitUntil(() => cap(el) !== 'rgb(1, 2, 3)', 'cap returns to the hand color');
+  });
+});
+
+describe('bad input', () => {
+  for (const [name, prop, bad, good] of [
+    ['a color count mismatch', 'scaleColors', 'red', '#333,#888'],
+    ['unparseable values', 'scaleValues', '0,oops,100', '0,50,100']
+  ]) {
+    it(`recovers after ${name}`, async () => {
+      const el = await ready(await fixture(html`
+        <live-gauge scaleValues="0,50,100" scaleColors="#333,#888"></live-gauge>`));
+      el[prop] = bad;
+      await el.updateComplete;
+      expect(el.hasErrors).to.be.true;
+      el[prop] = good;
+      await el.updateComplete;
+      await el.updateComplete;
+      expect(el.hasErrors).to.be.false;
+      expect(el.shadowRoot.querySelector('.outer-gauge')).to.exist;
+    });
+  }
+});
+
+describe('small sizes', () => {
+  const render = async (variant, width, extra = {}) => {
+    const el = await ready(await fixture(html`<live-gauge></live-gauge>`));
+    Object.assign(el, {variant, width, value: 40, scaleValues: '0,100', scaleColors: '#333', ticks: '10', ...extra});
+    await el.updateComplete;
+    await el.updateComplete;
+    return el;
+  };
+  const texts = el => [...el.shadowRoot.querySelectorAll('.mark-label')].map(n => n.textContent.trim());
+
+  it('thins labels by a regular stride, keeping both ends', async () => {
+    const shown = texts(await render('bar', 175));
+    expect(shown.length).to.be.lessThan(11);
+    expect(shown[0]).to.equal('0');
+    expect(shown[shown.length - 1]).to.equal('100');
+  });
+
+  it('keeps every label when there is room', async () => {
+    for (const variant of ['semi', 'arc', 'bar', 'corner']) {
+      expect(texts(await render(variant, 600)), variant).to.have.length(11);
+    }
+  });
+
+  it('thins round labels only on a small dial', async () => {
+    const shown = async width => [...(await render('round', width)).shadowRoot.querySelectorAll('.tick.maj')]
+      .map(n => n.getAttribute('v')).filter(Boolean);
+    expect(await shown(150)).to.have.length(11);
+    const small = await shown(50);
+    expect(small.length).to.be.lessThan(11);
+    expect(small[0]).to.equal('0');
+    expect(small[small.length - 1]).to.equal('100');
+  });
+
+  it('drops labels and enlarges the dial on a tiny semi', async () => {
+    const el = await render('semi', 90);
+    expect(texts(el)).to.have.length(0);
+    expect(Number(el.shadowRoot.querySelector('.pivot').getAttribute('cy'))).to.be.greaterThan(28);
+  });
+});
