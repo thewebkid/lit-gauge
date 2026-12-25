@@ -1,1 +1,1 @@
-export { LitGauge, LiveGauge } from './dist/index.js';
+export { LitGauge, LiveGauge, GAUGE_VARIANTS, getVariantAspect, resolveDimensions } from './dist/index.js';

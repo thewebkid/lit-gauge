@@ -17,6 +17,7 @@ export default defineConfig({
           lit: 'Lit',
           'lit/directives/class-map.js': 'LitDirectives.classMap',
           'lit/directives/style-map.js': 'LitDirectives.styleMap',
+          'lit/directives/guard.js': 'LitDirectives.guard',
         },
       },
     },

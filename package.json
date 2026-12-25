@@ -3,7 +3,7 @@
   "description": "A snazzy, framework-agnostic Lit gauge web component for visualizing telemetry",
   "license": "MIT",
   "author": "Ron Gilchrist (thewebkid)",
-  "version": "0.1.15",
+  "version": "0.2.0",
   "type": "module",
   "main": "index.js",
   "module": "index.js",

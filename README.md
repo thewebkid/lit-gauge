@@ -77,22 +77,67 @@ Here are examples using declarative inline attributes. These correspond to the g
   }
 </script>
 ```
+## Variants
+Set `variant` to change the layout. All variants share the same scale, tick, value and ARIA attributes.
+
+| `variant` | Layout | Width : height | Default `hand` |
+| --- | --- | --- | --- |
+| `round` (default) | 270° dial | 1 : 1 | `diamond` |
+| `semi` | 180° filled semicircle, readout beneath | 1.8 : 1 | `diamond` |
+| `arc` | shallow 45° band with a long needle | 1.65 : 1 | `needle` |
+| `bar` | horizontal strip with a sliding marker | 3.5 : 1 | `diamond` |
+| `corner` | 90° quarter dial pivoting bottom-right | 1 : 1 | `diamond` |
+
+```html
+<live-gauge variant="semi" width="360" value="68" label="RPM" ticks="5"></live-gauge>
+
+<!-- a dB meter -->
+<live-gauge
+  id="db" variant="arc" width="420" value="6" label="Db"
+  scaleValues="-20,-14,-10,0,3,5,8" scaleColors="#111,#0a4a7a,#0a8a8a,#2a3,#ff0,#f30"
+  fluidcolors="true" ticks="-20,-10,0,3,5,8" minorTicks="0"
+></live-gauge>
+<style>
+  #db {
+    --host-background: radial-gradient(circle at 50% 108%, #67a9c0, #14465a 42%, #0b1218);
+    --label-bg: #0d2430;
+  }
+</style>
+```
+
+The `semi`, `arc` and `bar` variants have a transparent background and white tick labels by default. On a light page, set `--tick-label-color` or `--host-background`.
+
+Ratios and sizing helpers are exported so layout code can stay in step with the component:
+
+```js
+import {GAUGE_VARIANTS, getVariantAspect, resolveDimensions} from 'lit-gauge';
+
+getVariantAspect('semi'); // 1.8
+resolveDimensions({variant: 'bar', height: 100}); // {width: 350, height: 100}
+GAUGE_VARIANTS.arc.defaultHand; // 'needle'
+```
+
 ## Attributes
-- **size**: _Number_ - Sets the height and width of the component. This component is square. It starts to look bad below 150px.
+- **variant**: _String_ - `round` (default), `semi`, `arc`, `bar` or `corner`. Anything else renders as `round`.
+- **hand**: _String_ - `diamond` or `needle`. Omit it to use the variant's default.
+- **size**: _Number_ - Sets the width of the component; the height follows the variant's ratio. Defaults to 300. It starts to look bad below 150px.
+- **width**: _Number_ - Width in pixels. Wins over `height` and `size`.
+- **height**: _Number_ - Height in pixels; the width follows the ratio. Wins over `size`.
 - **scaleValues**: _String_ - `(scaleValues="0,10,50,90,100")` Sets the value ranges that will correspond with the color thresholds.
 - **scaleColors**: _String_ - `(scaleColors="#333,green,yellow,red")` Sets the colors that fill each value range. Must be exactly one value less than the scaleValues attrib. If you set a `scaleValue=0,10,20,30` then you have created 3 ranges (thresholds) that require a color. scaleColors=#333,#888,#ccc would set 0-10 to #333, 10-20 to #888, and 20-30 to #ccc. Use any valid css color string for each value.
 - **fluidColors**: _Boolean_ - Shows a fluid gradient instead of hard stops for the color ranges.
 - **ticks**: _String_ - `(ticks="10")` Accepts either a numeric divisor (represents the total count of ranges created by the tick marks), or a csv value string representing custom value positions to place ticks (minor ticks will be disabled). Optionally you can enter `ticks="thresholds"` to place ticks on the scaleValues attrib values. The tick mark total will be one greater than the value you enter since the ranges are bounded on both sizes by marks.
 - **minorTicks**: _Number_ - `(minorTicks="5")` Available only when ticks is a numeric value. Subdivides each tick range by the specified value.
 - **tickLabels**: _String_ - `(tickLabels="0%,20%,50%,100%")`Override the generated numeric tick values with a CSV string.
-- **value**: _Number_ - `(value=runtimeValue)` The runtime value that positions the needle and sets the runtime color value.
+- **value**: _Number_ - `(value=runtimeValue)` The runtime value that positions the needle and sets the runtime color value. The needle stops at the ends of the scale while the readout shows the actual number. A missing or non-numeric value shows `--` with no needle.
 - **label**: _String_ - `(label="Volts")` The runtime label to display below the value. If unspecified, the value moves upwards. This should be a short, succinct label.
-- **plain**: _Boolean_ - Overrides the lighted glassy appearance. Uses a flat look. You can also do this with the css variables shown below.
+- **plain**: _Boolean_ - Overrides the lighted glassy appearance. Uses a flat look. You can also do this with the css variables shown below. `round` only.
+- **setDynamicOuterColor**: _Boolean_ - Colors the outer ring to match the current value. `round` only.
 - **valuePrecision** _Int_ - For readability the label displays value.toFixed(decimalPrecision). If you have a suggestion for large numbers, please open an issue and share!
 
 
 ## Accessibility
-The host element exposes `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and `aria-valuetext`. When `label` is set it is also used as `aria-label`.
+The host element exposes `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and `aria-valuetext`. When `label` is set it is also used as `aria-label`. With no value, `aria-valuenow` is set to the minimum (the role requires it) and `aria-valuetext` says "No value".
 
 ## Styling
 CSS vars to set custom colors and appearance. Below are the default values. Use the [online editor](https://thewebkid.com/modules/lit-gauge/) to generate your own theme.
@@ -130,6 +175,33 @@ live-gauge, lit-gauge{
 }
 </style>
 ```
+
+### Shared and variant tokens
+
+| Property | Default | Applies to |
+| --- | --- | --- |
+| `--font-fam` | Roboto stack | all |
+| `--hand-color` | `#ddd` | all |
+| `--needle-width` | `2px` | all, when the hand is a needle |
+| `--pivot-color` | follows `--hand-color` | `round`, `semi`, `corner` |
+| `--pivot-size` | `8%` | `round`, `semi`, `corner` |
+| `--tick-color` | `#fff` | all |
+| `--tick-length` | `5%` | all |
+| `--minor-tick-color` | follows `--tick-color` | all |
+| `--tick-label-color` | `#fff` | all |
+| `--tick-label-shadow` | `0 1px 1px black` | all |
+| `--tick-label-offset` | `0px` | all |
+| `--label-color`, `--label-bg`, `--label-min-width` | `#fff`, `#000`, `3em` | all |
+| `--band-width` | scales with the gauge | `semi`, `arc`, `bar`, `corner` |
+| `--band-border-color` | `rgba(255,255,255,.65)` | `semi`, `arc`, `bar`, `corner` |
+| `--band-border-width` | `1px` | `semi`, `arc`, `bar`, `corner` |
+| `--host-background` | `transparent` | `semi`, `arc`, `bar`, `corner` |
+| `--dial-background`, `--dial-gradient` | see above | `round`, `semi`, `corner` |
+| `--dial-shadow`, `--dial-border-*` | see above | `round`, `corner` |
+| `--outer-color` | `#444` | `round`, `corner` |
+| `--outer-lighting-effect` | see above | `round` |
+
+Properties that don't apply to the active variant are ignored.
 
 ## Styling examples
 These are the styles used to create the example screenshot in sequence
