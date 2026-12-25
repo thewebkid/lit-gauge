@@ -64,6 +64,15 @@ export const guageStyles = css`
     background-color: var(--outer-color);
     background-image: var(--outer-lighting-effect);
   }
+  /* custom property changes don't re-render, but transitioning on them fires an event */
+  :host .theme-probe {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+    color: var(--hand-color);
+    background-color: var(--pivot-color, transparent);
+    transition: color 1ms, background-color 1ms;
+  }
   :host .hand {
     background: var(--hand-color);
     height: 65%;
