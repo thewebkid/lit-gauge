@@ -59,7 +59,7 @@ export const renderBand = (gauge, path, thickness) => {
         <path class="band-edge cap" d=${path(0, -CAP)}></path>
         <path class="band-edge cap" d=${path(1, 1 + CAP)}></path>
         ${segments.map(({from, to, color}, i) => svg`
-          <path class="band-segment" stroke=${color} d=${path(from, i === last ? to : to + SEAM)}></path>`)}
+          <path class="band-segment" stroke=${color} d=${path(from, i === last ? to : Math.min(1, to + SEAM))}></path>`)}
       </g>`;
   });
 };
@@ -130,10 +130,10 @@ export const place = ({width, height}, {x, y, w, h}) => {
 };
 
 /** Value and label. `plain` is a round-only option, so it is ignored here. */
-export const renderReadout = (gauge, position, {stacked = false} = {}) => {
+export const renderReadout = (gauge, position, {stacked = false, fontSize = gauge.tickSize} = {}) => {
   const style = {
     boxShadow: `inset 0 -4px 8px ${gauge.valueColor}`,
-    fontSize: gauge.tickSize
+    fontSize
   };
   let label = nothing;
   if (gauge.label) {
@@ -146,12 +146,12 @@ export const renderReadout = (gauge, position, {stacked = false} = {}) => {
 };
 
 /** Shared frame: optional HTML layers under the SVG, readout on top. */
-export const renderFrame = (gauge, {under = nothing, drawing, readout}) => {
+export const renderFrame = (gauge, {under = nothing, drawing, readout, fontSize = gauge.tickSize}) => {
   const {width, height} = gauge.dimensions;
   return html`
     <div class="lg-box gauge-${gauge.effectiveVariant}">
       ${under}
-      <svg viewBox="0 0 ${round2(width)} ${round2(height)}" style="font-size: ${gauge.tickSize}" aria-hidden="true">
+      <svg viewBox="0 0 ${round2(width)} ${round2(height)}" style="font-size: ${fontSize}" aria-hidden="true">
         ${drawing}
       </svg>
       ${readout}

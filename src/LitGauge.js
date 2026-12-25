@@ -179,6 +179,8 @@ export class LitGauge extends LitElement {
     this.setAttribute('aria-valuetext', valueText);
     if (this.label) {
       this.setAttribute('aria-label', this.label);
+    } else if (changed?.has('label')) {
+      this.removeAttribute('aria-label');
     }
   }
 
@@ -192,17 +194,21 @@ export class LitGauge extends LitElement {
     }
 
     let ticks;
+    let allowMinor = false;
     if (!v || v === 'thresholds'){
       ticks = this.thresholds.ticks;
       v = 'thresholds';
     }
-    else if (isType.snum(v) || !v.includes(',')){
+    else if (isType.snum(v) || !String(v).includes(',')){
       ticks = [];
       let count = Number(v);
-      let incr = this.spread / count;
-      for (let val = this.min; val < this.max; val += incr){
-        let v = Number(val.toFixed(this.valuePrecision));
-        ticks.push(v);
+      if (count > 0) {
+        let incr = this.spread / count;
+        for (let val = this.min; val < this.max; val += incr){
+          let tv = Number(val.toFixed(this.valuePrecision));
+          ticks.push(tv);
+        }
+        allowMinor = true;
       }
       ticks.push(this.max);
       ticks = Array.from(new Set(ticks));
@@ -212,15 +218,16 @@ export class LitGauge extends LitElement {
     }
 
     let minor = [];
-    if (v !== 'thresholds' && isFinite(this.minorTicks)){
-      let mtCount = this.minorTicks;
+    const mtCount = Number(this.minorTicks);
+    if (allowMinor && isFinite(mtCount) && mtCount > 1){
       ticks.slice(0, ticks.length - 1).forEach((t, i) => {
         let next = ticks[i + 1];
         let spread = next - t;
         let incr = spread / mtCount;
 
-        for (let v = t + incr; v < next; v += incr){
-          minor.push({v, d: this.val2Deg(v)});
+        for (let m = 1; m < mtCount; m++){
+          const mv = t + incr * m;
+          minor.push({v: mv, d: this.val2Deg(mv)});
         }
       });
 

@@ -3,7 +3,7 @@
 
 A snazzy gauge web component to visualize telemetry. Roll/style your own gauge at the link below:
 
-[Live demo and configuration / style editor](https://thewebkid.com/modules/lit-gauge/) (the builder only covers the `round` variant for now)
+[Live demo and configuration / style editor](https://thewebkid.com/modules/lit-gauge/)
 
 Since this is a [Lit 3 web component](https://lit.dev/), this will work inside any SPA framework. Read the [React integration docs](https://lit.dev/docs/frameworks/react/). Framework-agnostic web components are the future!
 

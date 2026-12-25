@@ -1,4 +1,5 @@
 import { nothing, svg } from 'lit';
+import {px} from '../util.js';
 import {place, renderBand, renderFrame, renderMarks, renderReadout} from './shared.js';
 
 const marker = (gauge, x, y, reach) => {
@@ -16,24 +17,27 @@ const marker = (gauge, x, y, reach) => {
 /** Horizontal threshold strip with a sliding indicator, min on the left. */
 export const renderBar = gauge => {
   const {dimensions} = gauge;
-  const font = parseFloat(gauge.tickSize);
+  // Cap font size to the bar's height so labels + band + readout fit at narrow widths.
+  const font = Math.min(parseFloat(gauge.tickSize), dimensions.height * .22);
+  const fontSize = px(font.toFixed(1));
   const margin = font * 1.5;
   const length = Math.max(0, dimensions.width - margin * 2);
   const band = dimensions.height * .17;
   const reach = band * .9;
-  const baseline = font * 1.1;
-  const y = baseline + font * .3 + reach;
+  const baseline = font * 1.05;
+  const y = baseline + font * .25 + reach;
 
   const x = pct => Math.round((margin + length * pct) * 100) / 100;
   const xAt = v => x(gauge.pct(v));
 
   return renderFrame(gauge, {
+    fontSize,
     drawing: svg`
       ${renderBand(gauge, (a, b) => `M ${x(a)} ${y} L ${x(b)} ${y}`, band)}
       ${renderMarks(gauge, ({v}, offset) => [xAt(v), y + offset], band)}
       ${gauge.ticks?.map((tick, i) => svg`
         <text class="mark-label" x=${xAt(tick.v)} y=${baseline}>${gauge.tickAt(i)}</text>`)}
       ${marker(gauge, gauge.hasValue ? xAt(gauge.numericValue) : 0, y, reach)}`,
-    readout: renderReadout(gauge, {...place(dimensions, {x: 0, y: y + reach + 2}), right: '0'})
+    readout: renderReadout(gauge, {...place(dimensions, {x: 0, y: y + reach + 2}), right: '0'}, {fontSize})
   });
 };

@@ -97,6 +97,9 @@ export const variantStyles = css`
     line-height: 1.2;
     color: var(--label-color);
   }
+  :host .readout span {
+    border-radius: .5em;
+  }
   :host .readout strong {
     font-weight: 600;
   }

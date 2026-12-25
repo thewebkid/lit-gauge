@@ -33,7 +33,7 @@ export interface LitGaugeOptions {
   width?: number;
   height?: number;
   variant?: GaugeVariant;
-  hand?: GaugeHand;
+  hand?: GaugeHand | '';
   /** CSV string or numeric array of threshold boundaries. */
   scaleValues?: string | number[];
   /** CSV string or color array — length must be `scaleValues.length - 1`. */
@@ -49,8 +49,6 @@ export interface LitGaugeOptions {
   valuePrecision?: number;
   setDynamicOuterColor?: boolean;
 }
-
-export declare const px: (n: number | string) => string;
 
 /**
  * Snazzy Lit gauge web component for visualizing telemetry.
